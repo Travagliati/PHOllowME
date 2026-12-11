@@ -1064,9 +1064,7 @@
 
         <!-- "Automunito Sì/No" tolto dalla Home fotografo (2026-07-22). Il valore salvato resta in profCar. -->
 
-        <h3 id="reqHead" style="color:var(--accent-d);font-size:14px;margin-bottom:8px" data-i18n="d_pending">Richieste in attesa</h3>
-        <div id="reqList"></div>
-        <p class="muted" id="reqEmpty" style="margin:8px 0 16px;text-align:center" data-i18n="d_no_requests">Nessuna richiesta al momento.</p>
+        <!-- Vecchia "Richieste in attesa" (reqHead/reqList/reqEmpty) rimossa dalla Home il 2026-07-27: era doppia con la pagina #ph_requests, aperta dal riquadro "nuove richieste". Chiave d_pending ora morta. -->
 
         <div class="divider"></div>
         <button class="btn ghost" onclick="show('account')" data-i18n="d_manage">Gestisci profilo e disponibilità</button>
@@ -1244,7 +1242,11 @@
         <div id="phProfileBlock" style="display:none;margin-top:6px">
           <div class="divider"></div>
           <h3 style="color:var(--accent-d);font-size:14px;margin-bottom:8px" data-i18n="av_where_when">Dove sarai e quando</h3>
-          <div class="field"><div class="k" data-i18n="av_location">Località</div><input id="avLoc" class="fieldin" oninput="saveProfile()" data-i18n-ph="s_dest_ph" placeholder="Città o luogo"></div>
+          <div class="field"><div class="k" data-i18n="av_location">Località</div><select id="avLoc" class="fieldin" onchange="onLocChange()"></select></div>
+          <div id="poiWrap" style="display:none;margin-bottom:16px">
+            <div class="k" style="margin-bottom:6px" data-i18n="av_poi_title">Punti di interesse dove offri il servizio</div>
+            <div id="poiChips"></div>
+          </div>
           <div class="row2">
             <div class="field"><div class="k" data-i18n="av_from">Dal</div><input id="avFrom" class="fieldin" type="date" onchange="saveProfile()"></div>
             <div class="field"><div class="k" data-i18n="av_to">Al</div><input id="avTo" class="fieldin" type="date" onchange="saveProfile()"></div>
@@ -1414,7 +1416,7 @@
       el.value=val||SERVICE_TYPES[0];
     } else { el.value=val||''; }
   }
-  var profLangs=[], profSpecs=[], profEquip=[], profFavs=[], profDests=[], profSaved=[], profPay=[], profBanner='', profBio='', profCar='yes', profNat='', accountPhoto='';
+  var profLangs=[], profSpecs=[], profEquip=[], profFavs=[], profDests=[], profSaved=[], profPay=[], profPois=[], profBanner='', profBio='', profCar='yes', profNat='', accountPhoto='';
   /* ---- Preferiti: fotografi salvati dal viaggiatore (per email, come il resto del profilo) ---- */
   function favKey(ph){ return ph.id||ph.name; }
   /* trova un fotografo per id: prima tra i risultati, poi tra i fotografi prenotati (polaroid) */
@@ -1422,6 +1424,7 @@
     var i;
     for(i=0;i<PHOTOGRAPHERS.length;i++){ if(favKey(PHOTOGRAPHERS[i])===id) return PHOTOGRAPHERS[i]; }
     for(i=0;i<EXAMPLE_BOOKINGS.length;i++){ if(EXAMPLE_BOOKINGS[i].id===id){ var b=EXAMPLE_BOOKINGS[i]; return {id:b.id,name:b.name,city:b.city,svc:b.svc,specs:[b.svc]}; } }
+    for(i=0;i<DEMO_PHOTOGRAPHERS.length;i++){ if(DEMO_PHOTOGRAPHERS[i].id===id) return DEMO_PHOTOGRAPHERS[i]; }
     return null;
   }
   function isFav(id){ return profFavs.indexOf(id)>=0; }
@@ -1466,17 +1469,15 @@
   function delPayMethod(i){ profPay.splice(i,1); saveProfile(); renderPayMethods(); }
   /* un solo posto che disegna la scheda fotografo: la usano risultati, preferiti e salvati */
   function photoCardHtml(ph){
-    var id=favKey(ph), mid, bottom;
-    if(ph.rating!=null){
-      mid='<div style="margin:5px 0"><span class="stars">'+ratingStars(ph.rating)+'</span> <span class="muted">'+String(ph.rating).replace('.',',')+'</span></div>';
-      bottom='<div class="row"><span class="muted">'+escHtml((ph.specs||[]).join(' · '))+'</span><span class="price">'+escHtml(String(ph.price))+' €/h</span></div>';
-    } else {
-      mid=ph.city?'<div class="muted" style="margin:5px 0">📍 '+escHtml(ph.city)+'</div>':'';
-      bottom='<div class="row"><span class="muted">'+escHtml((ph.specs||[]).join(' · '))+'</span></div>';
-    }
+    var id=favKey(ph), lines='';
+    if(ph.rating!=null){ lines+='<div style="margin:5px 0"><span class="stars">'+ratingStars(ph.rating)+'</span> <span class="muted">'+String(ph.rating).replace('.',',')+'</span></div>'; }
+    if(ph.city){ lines+='<div class="muted" style="margin:3px 0;font-size:12px">📍 '+escHtml(ph.city)+'</div>'; }
+    if(ph.pois&&ph.pois.length){ lines+='<div class="muted" style="margin:3px 0;font-size:12px">📸 '+escHtml(ph.pois.join(', '))+'</div>'; }
+    var right=(ph.price!=null&&ph.price!=='')?('<span class="price">'+escHtml(String(ph.price))+' €/h</span>'):'';
+    var bottom='<div class="row"><span class="muted">'+escHtml((ph.specs||[]).join(' · '))+'</span>'+right+'</div>';
     return '<div class="card" onclick="show(\'profile\')"><div class="ph photo">📷</div><div class="body">'
       +'<div class="row"><h3>'+escHtml(ph.name)+'</h3><span class="cardbtns">'+favBtnHtml(id)+savedBtnHtml(id)+'</span></div>'
-      +mid+bottom
+      +lines+bottom
       +'</div></div>';
   }
   function renderFavs(){
@@ -1502,10 +1503,118 @@
   var SERVICE_PHOTO_KW={'Follow me':'travel,photographer','Vacanza':'vacation,beach','Evento':'event,party','Reportage':'reportage,camera','Coppie':'couple','Famiglie':'family'};
   function photoUrl(kw,w,h,seed){ return 'https://loremflickr.com/'+w+'/'+h+'/'+encodeURIComponent(kw)+'?lock='+(((seed||1)%997)+1); }
   function tphotoHtml(kw,w,h,seed){ return '<img class="tphoto" loading="lazy" src="'+photoUrl(kw,w,h,seed)+'" onload="this.classList.add(\'on\')" onerror="this.remove()">'; }
+  /* Foto reali del monumento/simbolo di ogni destinazione popolare. Fonte: Wikimedia Commons via Special:FilePath (genera la miniatura a 640px al volo, URL stabile). Se non carica (offline) l'onerror la rimuove e resta l'illustrazione stilizzata sotto. */
+  var DEST_PHOTO={
+    'Roma':'https://commons.wikimedia.org/wiki/Special:FilePath/Colosseo_2020.jpg?width=640',
+    'Firenze':'https://commons.wikimedia.org/wiki/Special:FilePath/Cattedrale_di_Santa_Maria_del_Fiore_%E2%80%93_Il_Duomo_di_Firenze.jpg?width=640',
+    'Venezia':'https://commons.wikimedia.org/wiki/Special:FilePath/View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg?width=640',
+    'Milano':'https://commons.wikimedia.org/wiki/Special:FilePath/Milan_Cathedral_from_Piazza_del_Duomo.jpg?width=640',
+    'Napoli':'https://commons.wikimedia.org/wiki/Special:FilePath/The%20harbor%20of%20Naples%20and%20Vesuvius%20at%20dawn.%20Italy.jpg?width=640',
+    'Torino':'https://commons.wikimedia.org/wiki/Special:FilePath/2026-06-10-Mole-Antonelliana.jpg?width=640',
+    'Bologna':'https://commons.wikimedia.org/wiki/Special:FilePath/Asinelli_e_Garisenda.jpg?width=640',
+    'Amalfi':'https://commons.wikimedia.org/wiki/Special:FilePath/Amalfi_Coast_%28Italy%2C_October_2020%29_-_75_%2850558355441%29.jpg?width=640',
+    'Cinque Terre':'https://commons.wikimedia.org/wiki/Special:FilePath/Cinque_Terre_%28Italy%2C_October_2020%29_-_24_%2850543603956%29.jpg?width=640',
+    'Ibiza':'https://commons.wikimedia.org/wiki/Special:FilePath/ForbysIbizaTown_03.jpg?width=640',
+    'Formentera':'https://commons.wikimedia.org/wiki/Special:FilePath/Fahrrad_am_Strand_von_Platja_de_ses_Illetes%2C_Formentera.jpg?width=640',
+    'Tenerife':'https://commons.wikimedia.org/wiki/Special:FilePath/Roque_Cinchado_und_Teide.jpg?width=640',
+    'Palma di Maiorca':'https://commons.wikimedia.org/wiki/Special:FilePath/Kathedrale_von_Palma_II.jpg?width=640',
+    'Fuerteventura':'https://commons.wikimedia.org/wiki/Special:FilePath/Corralejo_Dunes_Natural_Park_Fuerteventura_%2833210977334%29.jpg?width=640',
+    'Barcellona':'https://commons.wikimedia.org/wiki/Special:FilePath/SF_maig_2_cropped.jpg?width=640',
+    'Madrid':'https://commons.wikimedia.org/wiki/Special:FilePath/Palacio_Real_de_Madrid_Julio_2016_%28cropped%29.jpg?width=640',
+    'Siviglia':'https://commons.wikimedia.org/wiki/Special:FilePath/Seville%2C_Plaza_de_Espa%C3%B1a_%2838625005691%29_%28edited%29.jpg?width=640',
+    'Parigi':'https://commons.wikimedia.org/wiki/Special:FilePath/Tour_Eiffel_Wikimedia_Commons.jpg?width=640',
+    'Nizza':'https://commons.wikimedia.org/wiki/Special:FilePath/Promenade%20des%20Anglais%20in%20Nice.jpg?width=640',
+    'Lisbona':'https://commons.wikimedia.org/wiki/Special:FilePath/Torre%20Bel%C3%A9m%20April%202009-4a.jpg?width=640',
+    'Porto':'https://commons.wikimedia.org/wiki/Special:FilePath/Puente%20de%20Don%20Luis%20I%2C%20Oporto%2C%20Portugal%2C%202019-06-02%2C%20DD%2029-31%20HDR.jpg?width=640',
+    'Londra':'https://commons.wikimedia.org/wiki/Special:FilePath/Elizabeth_Tower_and_the_north_front_of_the_Palace_of_Westminster%2C_London.jpg?width=640',
+    'Amsterdam':'https://commons.wikimedia.org/wiki/Special:FilePath/Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png?width=640',
+    'Berlino':'https://commons.wikimedia.org/wiki/Special:FilePath/Brandenburger_Tor_abends.jpg?width=640',
+    'Praga':'https://commons.wikimedia.org/wiki/Special:FilePath/Prague_07-2016_view_from_Lesser_Town_Tower_of_Charles_Bridge_img3.jpg?width=640',
+    'Vienna':'https://commons.wikimedia.org/wiki/Special:FilePath/Wien_-_Schloss_Sch%C3%B6nbrunn.JPG?width=640',
+    'Santorini':'https://commons.wikimedia.org/wiki/Special:FilePath/Oia_sunset_-_panoramio_%282%29.jpg?width=640',
+    'Mykonos':'https://commons.wikimedia.org/wiki/Special:FilePath/Chora%20Windmills%2C%20Mykonos%2C%20Greece%20%2853506751678%29.jpg?width=640',
+    'Atene':'https://commons.wikimedia.org/wiki/Special:FilePath/The_Parthenon_in_Athens.jpg?width=640',
+    'Dubrovnik':'https://commons.wikimedia.org/wiki/Special:FilePath/The_walls_of_the_fortress_and_View_of_the_old_city._panorama.jpg?width=640',
+    'Istanbul':'https://commons.wikimedia.org/wiki/Special:FilePath/Hagia_Sophia_%28228968325%29.jpeg?width=640',
+    'New York':'https://commons.wikimedia.org/wiki/Special:FilePath/Front_view_of_Statue_of_Liberty_%28cropped%29.jpg?width=640',
+    'Miami':'https://commons.wikimedia.org/wiki/Special:FilePath/Ocean_drive_day_2009j.JPG?width=640',
+    'Los Angeles':'https://commons.wikimedia.org/wiki/Special:FilePath/Hollywood_sign_%288485145044%29.jpg?width=640',
+    'Bali':'https://commons.wikimedia.org/wiki/Special:FilePath/TanahLot_2014.JPG?width=640',
+    'Tokyo':'https://commons.wikimedia.org/wiki/Special:FilePath/Tokyo_Tower_2023.jpg?width=640',
+    'Marrakech':'https://commons.wikimedia.org/wiki/Special:FilePath/Mosqu%C3%A9e%20de%20la%20Koutoubia%20-%20marakesh.jpg?width=640',
+    'Città del Capo':'https://commons.wikimedia.org/wiki/Special:FilePath/Table_Mountain_DanieVDM.jpg?width=640'
+  };
+  function destPhotoHtml(city){
+    var u=DEST_PHOTO[city];
+    if(!u) return tphotoHtml(city+',travel',440,280,hashHue(city)); // ripiego: foto generica per parola chiave
+    return '<img class="tphoto" loading="lazy" src="'+u+'" onload="this.classList.add(\'on\')" onerror="this.remove()">';
+  }
+  /* Punti di interesse per ogni destinazione: il fotografo sceglie dove offre il servizio, il viaggiatore li vede nei risultati. */
+  var DEST_POIS={
+    'Roma':['Colosseo','Fontana di Trevi','Piazza Navona','Città del Vaticano','Trastevere'],
+    'Firenze':['Ponte Vecchio','Duomo','Piazzale Michelangelo','Uffizi','Giardino di Boboli'],
+    'Venezia':['Piazza San Marco','Ponte di Rialto','Canal Grande','Burano','Ponte dei Sospiri'],
+    'Milano':['Duomo','Galleria Vittorio Emanuele II','Navigli','Castello Sforzesco','Parco Sempione'],
+    'Napoli':['Lungomare Caracciolo','Spaccanapoli','Piazza del Plebiscito','Posillipo','Maschio Angioino'],
+    'Torino':['Mole Antonelliana','Piazza Castello','Parco del Valentino','Piazza San Carlo','Gran Madre'],
+    'Bologna':['Due Torri','Piazza Maggiore','Portici di San Luca','Quadrilatero','Archiginnasio'],
+    'Amalfi':['Duomo di Amalfi','Marina Grande','Valle delle Ferriere','Atrani','Belvedere'],
+    'Cinque Terre':['Manarola','Vernazza','Monterosso','Riomaggiore','Sentiero Azzurro'],
+    'Ibiza':['Dalt Vila','Cala Comte','Es Vedrà','Playa den Bossa','Porto'],
+    'Formentera':['Ses Illetes','Cala Saona','Faro de la Mola','Es Pujols','Platja de Migjorn'],
+    'Tenerife':['Teide','Playa de las Américas','Masca','La Laguna','Los Gigantes'],
+    'Palma di Maiorca':['Cattedrale La Seu','Castello di Bellver','Passeig del Born','Porto','Playa de Palma'],
+    'Fuerteventura':['Dune di Corralejo','Playa de Sotavento','Cofete','El Cotillo','Betancuria'],
+    'Barcellona':['Sagrada Família','Park Güell','Las Ramblas','Barceloneta','Barrio Gótico'],
+    'Madrid':['Puerta del Sol','Plaza Mayor','Parco del Retiro','Palazzo Reale','Gran Vía'],
+    'Siviglia':['Plaza de España','Cattedrale e Giralda','Alcázar','Triana','Metropol Parasol'],
+    'Parigi':['Torre Eiffel','Louvre','Montmartre','Notre-Dame','Trocadéro'],
+    'Nizza':['Promenade des Anglais','Vieux Nice','Colline du Château','Place Masséna','Porto'],
+    'Lisbona':['Torre di Belém','Alfama','Tram 28','Praça do Comércio','Belém'],
+    'Porto':['Ribeira','Ponte Dom Luís I','Livraria Lello','Cais de Gaia','Torre dos Clérigos'],
+    'Londra':['Big Ben','Tower Bridge','London Eye','Buckingham Palace','Notting Hill'],
+    'Amsterdam':['Canali','Jordaan','Vondelpark','Rijksmuseum','Piazza Dam'],
+    'Berlino':['Porta di Brandeburgo','East Side Gallery','Reichstag','Isola dei Musei','Alexanderplatz'],
+    'Praga':['Ponte Carlo','Castello di Praga','Città Vecchia','Orologio astronomico','Malá Strana'],
+    'Vienna':['Schönbrunn','Duomo di Santo Stefano','Belvedere','Ring','Prater'],
+    'Santorini':['Oia','Fira','Spiaggia Rossa','Caldera','Imerovigli'],
+    'Mykonos':['Mulini di Chora','Little Venice','Paradise Beach','Paraportiani','Ano Mera'],
+    'Atene':['Acropoli','Partenone','Plaka','Piazza Syntagma','Monastiraki'],
+    'Dubrovnik':['Mura della Città Vecchia','Stradun','Forte Lovrijenac','Monte Srđ','Porto Vecchio'],
+    'Istanbul':['Santa Sofia','Moschea Blu','Grand Bazaar','Bosforo','Topkapı'],
+    'New York':['Statua della Libertà','Times Square','Central Park','Brooklyn Bridge','Manhattan'],
+    'Miami':['South Beach','Ocean Drive','Wynwood','Little Havana','Key Biscayne'],
+    'Los Angeles':['Hollywood','Santa Monica Pier','Venice Beach','Griffith Observatory','Downtown'],
+    'Bali':['Tanah Lot','Uluwatu','Ubud','Seminyak','Besakih'],
+    'Tokyo':['Shibuya Crossing','Tokyo Tower','Senso-ji','Shinjuku','Palazzo Imperiale'],
+    'Marrakech':['Moschea Koutoubia','Jemaa el-Fna','Giardini Majorelle','Medina','Palazzo Bahia'],
+    'Città del Capo':['Table Mountain','Waterfront','Boulders Beach','Capo di Buona Speranza','Bo-Kaap']
+  };
+  function populateLocSelect(){
+    var sel=document.getElementById('avLoc'); if(!sel) return;
+    var cur=sel.value, d=I18N[curLang]||I18N.it||{};
+    var opts='<option value="" data-i18n="loc_pick">'+(d.loc_pick||'Scegli una località')+'</option>';
+    opts+=DESTINATIONS.map(function(c){ return '<option value="'+escHtml(c)+'">'+escHtml(c)+'</option>'; }).join('');
+    sel.innerHTML=opts;
+    if(cur) sel.value=cur;
+  }
+  function renderPoiChips(){
+    var sel=document.getElementById('avLoc'), wrap=document.getElementById('poiWrap'); if(!wrap) return;
+    var city=sel?sel.value:'', pois=DEST_POIS[city]||[];
+    if(!city || !pois.length){ wrap.style.display='none'; var b=document.getElementById('poiChips'); if(b) b.innerHTML=''; return; }
+    wrap.style.display='';
+    renderPickChips('poiChips', pois, profPois, 'togglePoiSel');
+  }
+  function onLocChange(){
+    var sel=document.getElementById('avLoc'), city=sel?sel.value:'', valid=DEST_POIS[city]||[];
+    profPois=profPois.filter(function(p){ return valid.indexOf(p)>=0; }); /* scarta i POI non validi per la nuova città */
+    renderPoiChips(); saveProfile();
+  }
+  function togglePoiSel(n){ var i=profPois.indexOf(n); if(i>=0){ profPois.splice(i,1); } else { profPois.push(n); } renderPoiChips(); saveProfile(); }
   function destFavBtnHtml(city){ return '<span class="dfav" onclick="event.stopPropagation();toggleDestFav(\''+city+'\')">'+(isDestFav(city)?'❤️':'🤍')+'</span>'; }
   function destCardHtml(city){
     var sc=SCENES[DEST_SCENE[city]||'city']||SCENES.city;
-    return '<div class="dcard" style="background:'+cityGrad(city)+'" onclick="openDest(\''+city+'\')">'+sc+tphotoHtml(city+',travel',440,280,hashHue(city))+'<div class="ov"></div>'+destFavBtnHtml(city)+'<span class="dname">'+escHtml(city)+'</span></div>';
+    return '<div class="dcard" style="background:'+cityGrad(city)+'" onclick="openDest(\''+city+'\')">'+sc+destPhotoHtml(city)+'<div class="ov"></div>'+destFavBtnHtml(city)+'<span class="dname">'+escHtml(city)+'</span></div>';
   }
   function openDest(city){
     var i=document.getElementById('destInput'); if(i) i.value=city;
@@ -1795,7 +1904,7 @@
     if(document.getElementById('carSeg')) profCar=segVal('carSeg');
     if(document.getElementById('natInput')) profNat=g('natInput');
     var p={ nat:profNat||'', bio:profBio||'', tbio:g('travBio'), loc:g('avLoc'), from:g('avFrom'), to:g('avTo'),
-      langs:profLangs.slice(), specs:profSpecs.slice(), equip:profEquip.slice(), favs:profFavs.slice(), saved:profSaved.slice(), pay:profPay.slice(), favDests:profDests.slice(),
+      langs:profLangs.slice(), specs:profSpecs.slice(), equip:profEquip.slice(), favs:profFavs.slice(), saved:profSaved.slice(), pay:profPay.slice(), favDests:profDests.slice(), pois:profPois.slice(),
       car:profCar||'yes', mode:segVal('modeSeg'), banner:profBanner||'', services:[], works:[], photo:accountPhoto||'' };
     document.querySelectorAll('#svcList .svc').forEach(function(s){
       var t=s.querySelectorAll('.svc-in'), r=s.querySelectorAll('.rates input');
@@ -1830,11 +1939,13 @@
   function applyProfile(){
     var p=loadProfile();
     restoringProfile=true;
-    profLangs=(p&&p.langs)||[]; profSpecs=(p&&p.specs)||[]; profEquip=(p&&p.equip)||[]; profFavs=(p&&p.favs)||[]; profSaved=(p&&p.saved)||[]; profPay=(p&&p.pay)||[]; profDests=(p&&p.favDests)||[];
+    profLangs=(p&&p.langs)||[]; profSpecs=(p&&p.specs)||[]; profEquip=(p&&p.equip)||[]; profFavs=(p&&p.favs)||[]; profSaved=(p&&p.saved)||[]; profPay=(p&&p.pay)||[]; profDests=(p&&p.favDests)||[]; profPois=(p&&p.pois)||[];
     accountPhoto=(p&&p.photo)||''; profBanner=(p&&p.banner)||''; profBio=(p&&p.bio)||''; profCar=(p&&p.car)||'yes'; profNat=(p&&p.nat)||'';
     renderLangChips(); renderSpecChips(); renderEquipChips(); renderFavs(); renderSaved(); renderPayMethods(); renderPopularDests();
     var s=function(id,v){ var e=document.getElementById(id); if(e) e.value=v||''; };
+    populateLocSelect();
     s('natInput',p&&p.nat); s('bioInput',p&&p.bio); s('travBio',p&&p.tbio); s('avLoc',p&&p.loc); s('avFrom',p&&p.from); s('avTo',p&&p.to);
+    renderPoiChips();
     refreshProfileUI();
     segSet('carSeg',(p&&p.car)||'yes'); segSet('modeSeg',(p&&p.mode)||'both');
     var list=document.getElementById('svcList');
@@ -2068,6 +2179,28 @@
   }
   /* ---- Filtri risultati (lista data-driven, pronta per i fotografi veri) ---- */
   var PHOTOGRAPHERS=[]; /* vuota: qui arriveranno i fotografi veri col backend */
+  /* Fotografi di PROVA: col backend arriveranno quelli veri registrati. I punti di interesse coincidono con DEST_POIS della città. */
+  var DEMO_PHOTOGRAPHERS=[
+    {id:'demo-ph-marco', name:'Marco Rossi',   city:'Roma',       pois:['Colosseo','Fontana di Trevi','Trastevere'], specs:['Follow me','Coppie'],   price:60, rating:4.8, mode:'roaming'},
+    {id:'demo-ph-giulia',name:'Giulia Conti',  city:'Roma',       pois:['Città del Vaticano','Piazza Navona'],        specs:['Famiglie','Reportage'], price:45, rating:4.6, mode:'both'},
+    {id:'demo-ph-pau',   name:'Pau García',    city:'Barcellona', pois:['Sagrada Família','Park Güell','Barceloneta'],specs:['Follow me','Vacanza'],  price:55, rating:4.9, mode:'roaming'},
+    {id:'demo-ph-laura', name:'Laura Serra',    city:'Barcellona', pois:['Barrio Gótico','Las Ramblas'],               specs:['Coppie'],               price:50, rating:4.7, mode:'fixed'},
+    {id:'demo-ph-sophie',name:'Sophie Martin',  city:'Parigi',     pois:['Torre Eiffel','Montmartre','Trocadéro'],     specs:['Coppie','Follow me'],   price:70, rating:5.0, mode:'roaming'},
+    {id:'demo-ph-lucas', name:'Lucas Bernard',  city:'Parigi',     pois:['Louvre','Notre-Dame'],                        specs:['Reportage'],            price:65, rating:4.8, mode:'both'},
+    {id:'demo-ph-yuki',  name:'Yuki Tanaka',    city:'Tokyo',      pois:['Shibuya Crossing','Senso-ji'],                specs:['Follow me'],            price:80, rating:4.9, mode:'roaming'}
+  ];
+  /* il fotografo loggato su QUESTO telefono, se si è registrato per la città che il viaggiatore sta guardando */
+  function ownPhotographerEntry(city){
+    var p=loadProfile();
+    if(!p || !p.loc || p.loc!==city) return null;
+    return { id:'me', name:(accountName||'Il tuo profilo'), city:city, pois:(p.pois||[]), specs:(p.specs||[]), mode:(p.mode||'both'), rating:null };
+  }
+  function photographersForCity(city){
+    var out=DEMO_PHOTOGRAPHERS.filter(function(ph){ return ph.city && ph.city.toLowerCase()===String(city).toLowerCase(); });
+    var me=ownPhotographerEntry(city);
+    if(me) out=[me].concat(out);
+    return out;
+  }
   var filterState={priceMin:null,priceMax:null,spec:'',mode:'',rating:0};
   function toggleFilters(){ var p=document.getElementById('filterPanel'); if(p) p.style.display=(p.style.display==='none'?'block':'none'); }
   function pickFilt(btn,type){
@@ -2104,7 +2237,10 @@
   function ratingStars(r){ var f=Math.round(r), s=''; for(var i=0;i<5;i++){ s+=(i<f?'★':'☆'); } return s; }
   function renderResults(){
     var list=document.getElementById('resList'); if(!list) return;
-    var arr=PHOTOGRAPHERS.filter(photoMatches);
+    var city=((document.getElementById('destInput')||{}).value||'').trim();
+    var nearby=document.body.classList.contains('nearby');
+    var base=(nearby||!city)?DEMO_PHOTOGRAPHERS.slice():photographersForCity(city);
+    var arr=base.filter(photoMatches);
     list.innerHTML=arr.map(photoCardHtml).join('');
     var cnt=document.getElementById('resCount');
     if(cnt){ cnt.textContent = arr.length===0 ? (hasActiveFilters()?I18N[curLang].r_none_match:I18N[curLang].r_empty) : (arr.length+' '+I18N[curLang].r_available); }
@@ -2828,7 +2964,7 @@
       chat_b4:"Colori tenui e tinta unita rendono molto bene con la luce dorata. Porta anche un cambio se vuoi!",
       chat_input:"Scrivi un messaggio…",
       av_title:"Profilo & disponibilità", av_where_when:"Dove sarai e quando",
-      av_location:"Località", av_from:"Dal", av_to:"Al",
+      loc_pick:"Scegli una località", av_poi_title:"Punti di interesse dove offri il servizio", av_location:"Località", av_from:"Dal", av_to:"Al",
       av_add_location:"+ Aggiungi un'altra località / periodo", av_your_rates:"Le tue tariffe",
       av_hourly:"Oraria", av_daily:"Giornaliera", av_weekly:"Settimanale",
       add_chip:"+ aggiungi", equip_prompt:"Aggiungi attrezzatura (es. Sony A7 IV, 50mm f/1.8)", av_save:"Salva", ph_take:"Scatta foto", ph_gallery:"Scegli dalla galleria", ph_cancel:"Annulla",
@@ -2891,7 +3027,7 @@
       chat_b4:"Soft, solid colors look great in the golden light. Bring a change of clothes if you like!",
       chat_input:"Write a message…",
       av_title:"Profile & availability", av_where_when:"Where you'll be and when",
-      av_location:"Location", av_from:"From", av_to:"To",
+      loc_pick:"Choose a location", av_poi_title:"Points of interest where you work", av_location:"Location", av_from:"From", av_to:"To",
       av_add_location:"+ Add another location / period", av_your_rates:"Your rates",
       av_hourly:"Hourly", av_daily:"Daily", av_weekly:"Weekly",
       add_chip:"+ add", equip_prompt:"Add equipment (e.g. Sony A7 IV, 50mm f/1.8)", av_save:"Save", ph_take:"Take a photo", ph_gallery:"Choose from gallery", ph_cancel:"Cancel",
@@ -2954,7 +3090,7 @@
       chat_b4:"Los colores suaves y lisos quedan muy bien con la luz dorada. ¡Trae un cambio de ropa si quieres!",
       chat_input:"Escribe un mensaje…",
       av_title:"Perfil y disponibilidad", av_where_when:"Dónde estarás y cuándo",
-      av_location:"Ubicación", av_from:"Desde", av_to:"Hasta",
+      loc_pick:"Elige un lugar", av_poi_title:"Puntos de interés donde ofreces el servicio", av_location:"Ubicación", av_from:"Desde", av_to:"Hasta",
       av_add_location:"+ Añadir otra ubicación / periodo", av_your_rates:"Tus tarifas",
       av_hourly:"Por hora", av_daily:"Por día", av_weekly:"Por semana",
       add_chip:"+ añadir", equip_prompt:"Añadir equipo (p. ej. Sony A7 IV, 50mm f/1.8)", av_save:"Guardar", ph_take:"Hacer una foto", ph_gallery:"Elegir de la galería", ph_cancel:"Cancelar",
@@ -3017,7 +3153,7 @@
       chat_b4:"Des couleurs douces et unies rendent très bien avec la lumière dorée. Apportez une tenue de rechange si vous voulez !",
       chat_input:"Écrire un message…",
       av_title:"Profil et disponibilité", av_where_when:"Où vous serez et quand",
-      av_location:"Lieu", av_from:"Du", av_to:"Au",
+      loc_pick:"Choisis un lieu", av_poi_title:"Points d'intérêt où tu proposes le service", av_location:"Lieu", av_from:"Du", av_to:"Au",
       av_add_location:"+ Ajouter un autre lieu / période", av_your_rates:"Vos tarifs",
       av_hourly:"Horaire", av_daily:"Journalier", av_weekly:"Hebdomadaire",
       add_chip:"+ ajouter", equip_prompt:"Ajouter du matériel (ex. Sony A7 IV, 50mm f/1.8)", av_save:"Enregistrer", ph_take:"Prendre une photo", ph_gallery:"Choisir dans la galerie", ph_cancel:"Annuler",
@@ -3080,7 +3216,7 @@
       chat_b4:"Zarte, einfarbige Töne wirken im goldenen Licht sehr gut. Bring gern ein Wechseloutfit mit!",
       chat_input:"Nachricht schreiben…",
       av_title:"Profil & Verfügbarkeit", av_where_when:"Wo du sein wirst und wann",
-      av_location:"Ort", av_from:"Von", av_to:"Bis",
+      loc_pick:"Ort wählen", av_poi_title:"Orte, an denen du arbeitest", av_location:"Ort", av_from:"Von", av_to:"Bis",
       av_add_location:"+ Weiteren Ort / Zeitraum hinzufügen", av_your_rates:"Deine Tarife",
       av_hourly:"Stündlich", av_daily:"Täglich", av_weekly:"Wöchentlich",
       add_chip:"+ hinzufügen", equip_prompt:"Ausrüstung hinzufügen (z. B. Sony A7 IV, 50mm f/1.8)", av_save:"Speichern", ph_take:"Foto aufnehmen", ph_gallery:"Aus Galerie wählen", ph_cancel:"Abbrechen",
@@ -3143,7 +3279,7 @@
       chat_b4:"淡雅的颜色和纯色在金色光线下很好看。想的话也带件换的衣服！",
       chat_input:"写消息…",
       av_title:"资料和可预约时间", av_where_when:"你将在何时何地",
-      av_location:"地点", av_from:"从", av_to:"到",
+      loc_pick:"选择地点", av_poi_title:"你提供服务的景点", av_location:"地点", av_from:"从", av_to:"到",
       av_add_location:"+ 添加另一个地点 / 时段", av_your_rates:"你的价格",
       av_hourly:"每小时", av_daily:"每日", av_weekly:"每周",
       add_chip:"+ 添加", equip_prompt:"添加设备（例如 Sony A7 IV、50mm f/1.8）", av_save:"保存", ph_take:"拍照", ph_gallery:"从相册选择", ph_cancel:"取消",
@@ -3206,7 +3342,7 @@
       chat_b4:"淡い色や無地は黄金の光によく映えます。着替えも持ってきてください！",
       chat_input:"メッセージを入力…",
       av_title:"プロフィールと空き状況", av_where_when:"いつ・どこにいるか",
-      av_location:"場所", av_from:"から", av_to:"まで",
+      loc_pick:"場所を選択", av_poi_title:"サービスを提供する名所", av_location:"場所", av_from:"から", av_to:"まで",
       av_add_location:"+ 別の場所 / 期間を追加", av_your_rates:"あなたの料金",
       av_hourly:"1時間", av_daily:"1日", av_weekly:"1週間",
       add_chip:"+ 追加", equip_prompt:"機材を追加（例：Sony A7 IV、50mm f/1.8）", av_save:"保存", ph_take:"写真を撮る", ph_gallery:"ギャラリーから選ぶ", ph_cancel:"キャンセル",
@@ -3222,7 +3358,7 @@
     try{ history.pushState({init:1},''); }catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll('[data-flag]'),function(el){ el.innerHTML=FLAGS[el.getAttribute('data-flag')]; });
     updateLangUI(curLang);
-    applyTheme(); markTheme(); markRole(); updateAccountUI(); renderResults(); renderPopularDests(); renderServices(); renderBookings(); renderTrChats(); refreshNotifUI(); updateBookingUI(); initFirebase();
+    populateLocSelect(); applyTheme(); markTheme(); markRole(); updateAccountUI(); renderResults(); renderPopularDests(); renderServices(); renderBookings(); renderTrChats(); refreshNotifUI(); updateBookingUI(); initFirebase();
     attachAC('natInput','natMenu',function(){ return NATIONALITIES; }, saveProfile);
     attachAC('destInput','destMenu',function(){ return DESTINATIONS; }, null);
     var _st=document.getElementById('svcType'); if(_st) _st.innerHTML=svcOptionsHtml();
