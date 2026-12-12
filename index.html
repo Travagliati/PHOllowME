@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#1E90D6">
+<meta name="theme-color" content="#F3ECE0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>PHOllowME — Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
     --accent:#1E90D6; --accent-d:#0B5A87; --light:#E4F2FB; --grey:#6b7280;
@@ -21,7 +24,7 @@
     --accent:#3aa8e6; --accent-d:#8fd0f2; --light:#123243; --grey:#8b97a0;
     --line:#2a343c; --bg:#1e272e; --page:#0c1216; --screen:#171f26; --text:#e7eef3; --text2:#c4ced6; --chatbg:#10171c; --track:#3a4650; --deco:rgba(245,158,66,.16);
   }
-  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0;font-family:'Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
   body{background:var(--page);color:var(--text);padding:24px;display:flex;flex-direction:column;align-items:center;min-height:100vh;transition:background .2s}
   .head{text-align:center;margin-bottom:18px}
   .head h1{color:var(--accent-d);font-size:26px;letter-spacing:.5px}
@@ -596,10 +599,12 @@
   .screen::before{display:none!important}
   .screen{background:#F3ECE0}
   /* barra in alto / input chiari con testo blu notte; nav in basso blu notte */
-  .topbar,.inbar{background:rgba(251,247,240,.94);border-color:var(--line)}
-  .nav{background:#16283E;border-color:#16283E;-webkit-backdrop-filter:saturate(1.1) blur(10px);backdrop-filter:saturate(1.1) blur(10px)}
-  .nav>div{color:rgba(255,255,255,.66)}
+  .topbar,.inbar{background:#FBF7F0;border-color:var(--line);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .nav{background:#16283E;border:none;border-radius:22px;margin:4px 12px 14px;padding:9px 6px;box-shadow:0 16px 28px -16px rgba(23,42,65,.6);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .nav>div{color:rgba(255,255,255,.62);display:flex;flex-direction:column;align-items:center;gap:3px;padding:2px 0!important}
   .nav>div.on{color:var(--goldb1)}
+  .nav .ic{line-height:0;margin:0!important}
+  .nav .ic svg{width:22px;height:22px;stroke:currentColor;fill:none;display:block}
   /* card bianche con ombra morbida (aria) */
   .ph-apptbox,.ph-tile,.revcard,.reqcard,.detailcard,.chatcard,.card,.svc,.calbox,.pbio,.acmenu,.chatmenu-box,.langmenu,.sheet-inner,.drawer .dpanel,.bub.them,.glasspanel{
     box-shadow:0 12px 28px -20px rgba(23,42,65,.30)
@@ -618,7 +623,20 @@
   #pnatSel,select.svc-in,select{color:var(--text)}
   .head h1{color:var(--accent-d)} .head p{color:var(--grey)} .credit{color:var(--grey)} .credit a{color:var(--accent)}
   .chatbg{background:var(--chatbg)}
-  .pbanner{background:#22405F}
+  .pbanner{background:linear-gradient(180deg,rgba(23,42,65,.12),rgba(23,42,65,.5)),url('https://commons.wikimedia.org/wiki/Special:FilePath/Torre%20Bel%C3%A9m%20April%202009-4a.jpg?width=640') center/cover,#22405F}
+  #account .pbanner .pwave path{fill:#F3ECE0}
+  /* profilo nuovo stile: riquadri statistiche + lista pulita (come anteprima) */
+  #account .pm-stats{display:flex;gap:11px;margin:14px 0 12px}
+  #account .pm-stat{flex:1;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 8px;text-align:center;box-shadow:0 12px 26px -22px rgba(23,42,65,.4)}
+  #account .pm-stat b{display:block;font-size:19px;font-weight:800;color:var(--accent-d)}
+  #account .pm-stat small{font-size:11.5px;font-weight:700;color:var(--grey)}
+  #account .pm-list{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:4px 0 12px;box-shadow:0 14px 30px -24px rgba(23,42,65,.4)}
+  #account .pm-list .prow{margin:0;padding:14px 16px;border-bottom:none;border-radius:0;background:transparent}
+  #account .pm-list .prow+.prow{border-top:1px solid var(--line)}
+  #account .pm-list .prow:active{background:#faf6ee}
+  #account .pm-list .pic{width:38px;height:38px;border-radius:12px;background:var(--light);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  #account .pm-list .plabel{flex:1;font-size:14.5px;font-weight:700;color:var(--text)}
+  #account .pm-list .chev{color:var(--grey);font-weight:700;font-size:18px}
   /* bottoni in alto (menu/notifiche): barra ora chiara -> icona blu notte */
   .hdrbtn{color:var(--accent)}
   /* calendario Agenda: era vetro bianco con testo bianco -> card bianca, testo scuro */
@@ -652,6 +670,54 @@
   .rtoggle.ph .tr-right{opacity:0}
   .rtoggle .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--goldb1),var(--goldb2));box-shadow:0 6px 12px -4px rgba(207,154,72,.9);display:flex;align-items:center;justify-content:center;transition:transform .28s cubic-bezier(.4,1.35,.5,1)}
   .rtoggle.ph .knob{transform:translateX(28px)}
+  /* ===================== HOME · nuovo stile (come anteprima) ===================== */
+  .hm-scroll{padding:24px 16px 14px!important}
+  .hm-apphdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .hm-me{display:flex;align-items:center;gap:11px;cursor:pointer;min-width:0}
+  .hm-avatar{width:42px;height:42px;border-radius:50%;background:var(--accent-d);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;flex:none;background-size:cover;background-position:center}
+  .hm-avatar .ini{color:#fff}
+  .hm-avatar .cambadge{display:none!important}
+  .hm-hi{font-size:12.5px;color:var(--grey);font-weight:600;line-height:1.1}
+  .hm-nm{font-size:16px;color:var(--accent-d);font-weight:800;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm-acts{display:flex;gap:10px;flex:none}
+  .hm-iconbtn{width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer;transition:transform .12s ease}
+  .hm-iconbtn:active{transform:scale(.94)}
+  .hm-iconbtn>.hm-alert{position:absolute;top:10px;right:11px;width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--goldb1),var(--goldb2));border:2px solid #fff}
+  .hm-iconbtn svg{display:block;stroke:var(--accent-d)}
+  .hm-hero{font-size:31px;line-height:1.08;font-weight:800;color:var(--accent-d);letter-spacing:-.8px;margin:2px 0 18px}
+  .hm-hero .hm-g{color:var(--goldb2)}
+  .hm-searchrow{display:flex;gap:11px;margin-bottom:18px}
+  .hm-search{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 15px;height:52px;box-shadow:0 10px 24px -16px rgba(23,42,65,.4);cursor:pointer;min-width:0}
+  .hm-search svg{stroke:var(--grey);flex:none}
+  .hm-sph{font-size:14.5px;font-weight:600;color:#aab0bb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hm-filter{width:52px;height:52px;border-radius:16px;border:none;background:linear-gradient(135deg,var(--goldb1),var(--goldb2));display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 12px 22px -10px rgba(207,154,72,.8);transition:transform .12s ease;flex:none}
+  .hm-filter:active{transform:scale(.94)}
+  .hm-chips{display:flex;gap:9px;margin-bottom:22px;overflow:auto}
+  .hm-chips::-webkit-scrollbar{display:none}
+  .hm-chip{flex:none;border:1px solid var(--line);background:#fff;color:#51596a;font-family:inherit;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:999px;cursor:pointer;transition:transform .12s ease}
+  .hm-chip:active{transform:scale(.95)}
+  .hm-chip.on{background:var(--accent-d);color:#fff;border-color:var(--accent-d)}
+  .hm-feat{position:relative;border-radius:24px;overflow:hidden;height:184px;margin-bottom:24px;box-shadow:0 20px 40px -20px rgba(23,42,65,.55);cursor:pointer;background:var(--accent-d)}
+  .hm-feat img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hm-feat .hm-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,25,40,0) 30%,rgba(14,25,40,.82) 100%)}
+  .hm-feat .hm-tag{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.92);color:var(--accent-d);font-size:11.5px;font-weight:800;padding:6px 11px;border-radius:999px}
+  .hm-feat .hm-cap{position:absolute;left:16px;right:16px;bottom:15px;color:#fff;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .hm-feat .hm-cap h3{margin:0;font-size:19px;font-weight:800;color:#fff}
+  .hm-feat .hm-cap p{margin:4px 0 0;font-size:12.5px;color:rgba(255,255,255,.82);font-weight:600}
+  .hm-mini{flex:none;display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,var(--goldb1),var(--goldb2));color:#20170a;font-weight:800;font-size:13px;border:none;border-radius:12px;padding:10px 14px;cursor:pointer;transition:transform .12s ease}
+  .hm-mini:active{transform:scale(.95)}
+  .hm-sechead{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 14px}
+  .hm-sechead h2{margin:0;font-size:18px;font-weight:800;color:var(--accent-d);letter-spacing:-.3px}
+  .hm-sechead a{font-size:13px;font-weight:700;color:var(--goldb2);text-decoration:none;cursor:pointer}
+  .hm-dests{display:flex;gap:14px;overflow:auto;padding-bottom:4px;margin-bottom:10px}
+  .hm-dests::-webkit-scrollbar{display:none}
+  .hm-destcard{flex:none;width:156px;cursor:pointer}
+  .hm-destcard .hm-pic{width:156px;height:120px;border-radius:18px;object-fit:cover;display:block;box-shadow:0 14px 26px -16px rgba(23,42,65,.5);background:var(--light)}
+  .hm-destcard .hm-dn{font-size:15.5px;font-weight:800;color:var(--text);margin:11px 0 3px}
+  .hm-destcard .hm-rowb{display:flex;align-items:center;justify-content:space-between}
+  .hm-destcard .hm-pr{font-size:13px;font-weight:700;color:var(--grey)}
+  .hm-rate{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--accent-d)}
+  .hm-rate svg{display:block}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-auth-compat.js"></script>
@@ -748,27 +814,72 @@
 
     <!-- ============ HOME (viaggiatore) ============ -->
     <div class="view" id="home">
-      <div class="topbar">
-        <span class="brand">PHOllowME</span>
-        <span style="margin-left:auto;display:flex;gap:16px;align-items:center;font-size:20px">
-          <span onclick="openDrawer('notifDrawer')" style="cursor:pointer;position:relative" aria-label="Notifiche">🔔<span class="bellbadge" id="bellBadge"></span></span>
-          <span onclick="openDrawer('menuDrawer')" style="cursor:pointer" aria-label="Menu">☰</span>
-        </span>
-      </div>
-      <div class="scroll pad">
-        <h2 id="homeGreet" class="ph-greet" style="font-size:22px;line-height:1.2;margin:2px 0 0">Buongiorno!</h2>
-        <p style="color:var(--accent-d);font-size:17px;font-weight:600;margin:1px 0 2px" data-i18n="home_tagline">Crea il tuo prossimo ricordo</p>
+      <div class="scroll pad hm-scroll">
+        <div class="hm-apphdr">
+          <div class="hm-me" onclick="show('account')">
+            <div class="hm-avatar myAvatar"><span class="ini">?</span></div>
+            <div style="min-width:0">
+              <div class="hm-hi" id="homeHi" data-i18n="home_hi">Buongiorno</div>
+              <div class="hm-nm"><span class="acctName">Ospite</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 11c2-4 5-5 8-3M3 15c3-5 7-6 11-3" stroke="#CF9A48" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="hm-acts">
+            <button type="button" class="hm-iconbtn" onclick="openDrawer('notifDrawer')" aria-label="Notifiche">
+              <span class="hm-alert" id="bellBadge"></span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 20a2 2 0 004 0" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" class="hm-iconbtn" onclick="openDrawer('menuDrawer')" aria-label="Menu">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
 
-        <div class="secthead"><b data-i18n="s_popular">Destinazioni popolari</b><span class="seeall" onclick="show('popular_dests')"><span data-i18n="see_all">Vedi tutto</span> ›</span></div>
-        <div class="hscroll" id="homePopular"></div>
+        <div class="hm-hero" id="homeHero">Dove vuoi <span class="hm-g">andare?</span></div>
 
-        <div class="secthead"><b data-i18n="home_fav">Le tue mete preferite</b><span class="seeall" onclick="show('fav_dests')"><span data-i18n="see_all">Vedi tutto</span> ›</span></div>
+        <div class="hm-searchrow">
+          <div class="hm-search" onclick="show('search')">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke-width="1.8"/><path d="M20 20l-3.2-3.2" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span class="hm-sph" data-i18n="home_search_ph">Cerca una destinazione</span>
+          </div>
+          <button type="button" class="hm-filter" onclick="show('search')" aria-label="Filtri">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M6 12h12M10 18h4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="hm-chips">
+          <button type="button" class="hm-chip on" onclick="show('search')" data-i18n="home_c_all">Tutti</button>
+          <button type="button" class="hm-chip" onclick="show('search')">Follow me</button>
+          <button type="button" class="hm-chip" onclick="show('search')" data-i18n="home_c_couples">Coppie</button>
+          <button type="button" class="hm-chip" onclick="show('search')" data-i18n="home_c_families">Famiglie</button>
+        </div>
+
+        <div class="hm-feat" onclick="openDest('Santorini')">
+          <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oia_sunset_-_panoramio_%282%29.jpg?width=640" alt="Santorini" onerror="this.style.display='none'">
+          <div class="hm-shade"></div>
+          <div class="hm-tag" data-i18n="home_feat_tag">In evidenza</div>
+          <div class="hm-cap">
+            <div>
+              <h3 data-i18n="home_feat_title">Fotografi a Santorini</h3>
+              <p data-i18n="home_feat_sub">Scopri chi scatta sull'isola</p>
+            </div>
+            <button type="button" class="hm-mini" onclick="event.stopPropagation();openDest('Santorini')"><span data-i18n="home_feat_cta">Esplora</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 12h13M13 6l6 6-6 6" stroke="#20170a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="hm-sechead"><h2 data-i18n="s_popular">Destinazioni popolari</h2><a onclick="show('popular_dests')" data-i18n="see_all">Vedi tutto</a></div>
+        <div class="hm-dests" id="homePopular"></div>
+
+        <div class="hm-sechead"><h2 data-i18n="home_fav">Le tue mete preferite</h2><a onclick="show('fav_dests')" data-i18n="see_all">Vedi tutto</a></div>
         <div class="hscroll" id="homeFav"></div>
 
-        <div class="secthead"><b data-i18n="s_service_type">Tipo di servizio</b><span class="seeall" onclick="show('all_services')"><span data-i18n="see_all">Vedi tutto</span> ›</span></div>
+        <div class="hm-sechead"><h2 data-i18n="s_service_type">Tipo di servizio</h2><a onclick="show('all_services')" data-i18n="see_all">Vedi tutto</a></div>
         <div class="hscroll" id="homeServices"></div>
 
-        <div style="height:20px"></div>
+        <div style="height:16px"></div>
       </div>
       <div class="nav six">
         <div class="on"><span class="ic">🏠</span><span data-i18n="nav_home">Home</span></div>
@@ -1329,8 +1440,12 @@
           <textarea id="travBio" readonly rows="2" oninput="saveProfile()" data-i18n-ph="acc_bio_ph" placeholder="Bio…"></textarea>
           <span class="pen" onclick="editBio()">✏️</span>
         </div>
-        <div class="prow" style="cursor:default"><span class="pic">🌍</span><span class="plabel"><span class="pnum" id="pCountries">0</span> <span data-i18n="acc_countries">paesi visitati</span></span></div>
-        <div class="prow" style="cursor:default"><span class="pic">📸</span><span class="plabel"><span class="pnum" id="pDone">0</span> <span data-i18n="acc_services_done">servizi completati</span></span></div>
+        <div class="pm-stats" id="pmStats">
+          <div class="pm-stat"><b id="pmFav">0</b><small data-i18n="fav_title">Preferiti</small></div>
+          <div class="pm-stat"><b id="pmSaved">0</b><small data-i18n="acc_saved">Salvati</small></div>
+          <div class="pm-stat"><b id="pmTrips">0</b><small data-i18n="acc_trips">Viaggi</small></div>
+        </div>
+        <span id="pCountries" style="display:none">0</span><span id="pDone" style="display:none">0</span>
         <!-- Blocco spostato qui dall'Agenda il 2026-07-23: si vede SOLO col ruolo fotografo (#account è condiviso). -->
         <div id="phProfileBlock" style="display:none;margin-top:6px">
           <div class="divider"></div>
@@ -1364,10 +1479,12 @@
           <div id="specChips"></div>
           <div class="divider"></div>
         </div>
-        <div class="prow" onclick="show('favorites')"><span class="pic">❤️</span><span class="plabel" data-i18n="fav_title">Preferiti</span><span class="chev">›</span></div>
-        <div class="prow" onclick="show('saved')"><span class="pic">🔖</span><span class="plabel" data-i18n="acc_saved">Salvati</span><span class="chev">›</span></div>
-        <div class="prow" onclick="show('settings')"><span class="pic">⚙️</span><span class="plabel" data-i18n="acc_settings">Impostazioni</span><span class="chev">›</span></div>
-        <div class="prow" onclick="logout()"><span class="pic">🚪</span><span class="plabel" data-i18n="acc_logout">Esci</span></div>
+        <div class="pm-list">
+          <div class="prow" onclick="show('favorites')"><span class="pic">❤️</span><span class="plabel" data-i18n="fav_title">Preferiti</span><span class="chev">›</span></div>
+          <div class="prow" onclick="show('saved')"><span class="pic">🔖</span><span class="plabel" data-i18n="acc_saved">Salvati</span><span class="chev">›</span></div>
+          <div class="prow" onclick="show('settings')"><span class="pic">⚙️</span><span class="plabel" data-i18n="acc_settings">Impostazioni</span><span class="chev">›</span></div>
+          <div class="prow" onclick="logout()"><span class="pic">🚪</span><span class="plabel" data-i18n="acc_logout">Esci</span></div>
+        </div>
       </div>
       <div class="cropper" id="cropper">
         <p class="crop-hint" data-i18n="crop_hint">Trascina per spostare · usa il cursore per ingrandire</p>
@@ -1706,6 +1823,22 @@
     var sc=SCENES[DEST_SCENE[city]||'city']||SCENES.city;
     return '<div class="dcard" style="background:'+cityGrad(city)+'" onclick="openDest(\''+city+'\')">'+sc+destPhotoHtml(city)+'<div class="ov"></div>'+destFavBtnHtml(city)+'<span class="dname">'+escHtml(city)+'</span></div>';
   }
+  /* card destinazione stile anteprima: foto sopra, nome + prezzo + voto sotto */
+  var HM_STAR='<svg width="13" height="13" viewBox="0 0 24 24" fill="#CF9A48"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6L3.4 9.3l6-.8z"/></svg>';
+  function hmHash(s){ s=String(s); var h=0; for(var i=0;i<s.length;i++){ h=(h*31+s.charCodeAt(i))>>>0; } return h; }
+  function hmPrice(c){ return 35+(hmHash(c)%46); }
+  function hmRating(c){ return (46+(hmHash('r'+c)%4))/10; }
+  function homeDestCardHtml(city){
+    var u=DEST_PHOTO[city]||'', hm=HM_I18N[curLang]||HM_I18N.it||{};
+    var pf=hm.price_from||''; var pr=(pf?pf+' ':'')+hmPrice(city)+' €';
+    var dec=(curLang==='en'||curLang==='zh'||curLang==='ja')?'.':',';
+    var rt=hmRating(city).toFixed(1).replace('.',dec);
+    return '<div class="hm-destcard" onclick="openDest(\''+city+'\')">'
+      +(u?'<img class="hm-pic" loading="lazy" src="'+u+'" alt="'+escHtml(city)+'" onerror="this.style.visibility=\'hidden\'">':'<div class="hm-pic"></div>')
+      +'<div class="hm-dn">'+escHtml(city)+'</div>'
+      +'<div class="hm-rowb"><span class="hm-pr">'+escHtml(pr)+'</span><span class="hm-rate">'+HM_STAR+rt+'</span></div>'
+      +'</div>';
+  }
   function openDest(city){
     var i=document.getElementById('destInput'); if(i) i.value=city;
     document.body.classList.remove('nearby');
@@ -1719,8 +1852,33 @@
     saveProfile(); renderPopularDests(); renderFavDests();
   }
   function seeTileHtml(view){ var d=I18N[curLang]||I18N.it||{}; return '<div class="seetile" onclick="show(\''+view+'\')"><span class="seearr">›</span><span>'+(d.see_all||'')+'</span></div>'; }
+  /* icone a linea per la barra in basso (come anteprima): sostituiscono le emoji in ogni nav */
+  var NAV_SVG={
+    nav_home:'<svg viewBox="0 0 24 24" fill="none"><path d="M4 11l8-6 8 6v8a1 1 0 01-1 1h-4v-5h-6v5H5a1 1 0 01-1-1z" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    nav_search:'<svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="6.5" stroke-width="1.7"/><path d="M20 20l-3.2-3.2" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    nav_bookings:'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="3" stroke-width="1.7"/><path d="M8 3v4M16 3v4M4 10h16" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    nav_agenda:'<svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="16" rx="3" stroke-width="1.7"/><path d="M8 3v4M16 3v4M4 10h16" stroke-width="1.7" stroke-linecap="round"/></svg>',
+    nav_chat:'<svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1H9l-4 3V6a1 1 0 011-1z" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    nav_favorites:'<svg viewBox="0 0 24 24" fill="none"><path d="M12 20S4 14.6 4 9.3A3.7 3.7 0 0112 7a3.7 3.7 0 018 2.3C20 14.6 12 20 12 20z" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+    nav_profile:'<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="3.5" stroke-width="1.7"/><path d="M5 20c1.2-4 4-5 7-5s5.8 1 7 5" stroke-width="1.7" stroke-linecap="round"/></svg>'
+  };
+  function skinNav(){
+    document.querySelectorAll('.nav > div').forEach(function(item){
+      var ic=item.querySelector('.ic'); if(!ic || ic.getAttribute('data-svg')==='1') return;
+      var lbl=item.querySelector('[data-i18n]'); var key=lbl?lbl.getAttribute('data-i18n'):null;
+      if(key && NAV_SVG[key]){ ic.innerHTML=NAV_SVG[key]; ic.setAttribute('data-svg','1'); }
+    });
+  }
+  /* riquadri statistiche del profilo (Preferiti / Salvati / Viaggi) */
+  function renderProfileStats(){
+    try{
+      var f=document.getElementById('pmFav'); if(f) f.textContent=(typeof profFavs!=='undefined'&&profFavs?profFavs.length:0);
+      var s=document.getElementById('pmSaved'); if(s) s.textContent=(typeof profSaved!=='undefined'&&profSaved?profSaved.length:0);
+      var t=document.getElementById('pmTrips'); if(t) t.textContent=(typeof EXAMPLE_BOOKINGS!=='undefined'?EXAMPLE_BOOKINGS.length:0);
+    }catch(e){}
+  }
   function renderPopularDests(){
-    var a=document.getElementById('homePopular'); if(a) a.innerHTML=DESTINATIONS.slice(0,6).map(destCardHtml).join('')+seeTileHtml('popular_dests');
+    var a=document.getElementById('homePopular'); if(a) a.innerHTML=DESTINATIONS.slice(0,8).map(homeDestCardHtml).join('');
     var b=document.getElementById('popularGrid'); if(b) b.innerHTML=DESTINATIONS.map(destCardHtml).join('');
   }
   function renderFavDests(){
@@ -2031,7 +2189,7 @@
     restoringProfile=true;
     profLangs=(p&&p.langs)||[]; profSpecs=(p&&p.specs)||[]; profEquip=(p&&p.equip)||[]; profFavs=(p&&p.favs)||[]; profSaved=(p&&p.saved)||[]; profPay=(p&&p.pay)||[]; profDests=(p&&p.favDests)||[]; profPois=(p&&p.pois)||[];
     accountPhoto=(p&&p.photo)||''; profBanner=(p&&p.banner)||''; profBio=(p&&p.bio)||''; profCar=(p&&p.car)||'yes'; profNat=(p&&p.nat)||'';
-    renderLangChips(); renderSpecChips(); renderEquipChips(); renderFavs(); renderSaved(); renderPayMethods(); renderPopularDests();
+    renderLangChips(); renderSpecChips(); renderEquipChips(); renderFavs(); renderSaved(); renderPayMethods(); renderPopularDests(); renderProfileStats();
     var s=function(id,v){ var e=document.getElementById(id); if(e) e.value=v||''; };
     populateLocSelect();
     s('natInput',p&&p.nat); s('bioInput',p&&p.bio); s('travBio',p&&p.tbio); s('avLoc',p&&p.loc); s('avFrom',p&&p.from); s('avTo',p&&p.to);
@@ -2573,6 +2731,7 @@
     if(el){ var base=d.s_where||el.textContent; el.textContent=hello+' '+base; }
     var hg=document.getElementById('homeGreet');
     if(hg){ hg.innerHTML='<span>'+escHtml(hello)+'</span> '+greetIconSvg(info.icon); }
+    var hh=document.getElementById('homeHi'); if(hh){ hh.textContent=d[info.key]||hh.textContent; }
     renderPhHome();
   }
   /* ---- Home fotografo: saluto per fascia oraria + prossimo appuntamento ---- */
@@ -2970,18 +3129,35 @@
   if(mq){ try{ mq.addEventListener('change', function(){ if(themePref==='auto') applyTheme(); }); }catch(e){ try{ mq.addListener(function(){ if(themePref==='auto') applyTheme(); }); }catch(e2){} } }
 
   /* ---- i18n ---- */
+  /* stringhe nuove della Home/Profilo (stile anteprima), tradotte a parte: il dizionario principale resta invariato */
+  var HM_I18N={
+    it:{home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da'},
+    en:{home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From'},
+    es:{home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde'},
+    fr:{home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès'},
+    de:{home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab'},
+    zh:{home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至'},
+    ja:{home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約'}
+  };
+  function hmDict(){ return HM_I18N[curLang]||HM_I18N.it||{}; }
   function setLang(lang){
     if(!I18N[lang]) return;
     curLang=lang;
     var dict=I18N[lang];
+    var hm=HM_I18N[lang]||HM_I18N.it||{};
     document.querySelectorAll('[data-i18n]').forEach(function(el){
       var k=el.getAttribute('data-i18n');
-      if(dict[k]!==undefined) el.textContent=dict[k];
+      var v=(dict[k]!==undefined)?dict[k]:hm[k];
+      if(v!==undefined) el.textContent=v;
     });
     document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
       var k=el.getAttribute('data-i18n-ph');
-      if(dict[k]!==undefined) el.setAttribute('placeholder',dict[k]);
+      var v=(dict[k]!==undefined)?dict[k]:hm[k];
+      if(v!==undefined) el.setAttribute('placeholder',v);
     });
+    var hero=document.getElementById('homeHero');
+    if(hero && hm.home_hero){ var t=hm.home_hero, i=t.lastIndexOf(' ');
+      hero.innerHTML = (i>0) ? (escHtml(t.slice(0,i+1))+'<span class="hm-g">'+escHtml(t.slice(i+1))+'</span>') : escHtml(t); }
     document.documentElement.setAttribute('lang',lang);
     refreshPayBtn(); renderEquipChips(); updateGreeting(); renderFavDests(); renderPopularDests(); renderServices(); renderCalendar(); markRole();
   }
@@ -3460,7 +3636,7 @@
     try{ history.pushState({init:1},''); }catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll('[data-flag]'),function(el){ el.innerHTML=FLAGS[el.getAttribute('data-flag')]; });
     updateLangUI(curLang);
-    populateLocSelect(); applyTheme(); markTheme(); markRole(); updateAccountUI(); renderResults(); renderPopularDests(); renderServices(); renderBookings(); renderTrChats(); refreshNotifUI(); updateBookingUI(); initFirebase();
+    populateLocSelect(); applyTheme(); markTheme(); markRole(); updateAccountUI(); renderResults(); renderPopularDests(); renderServices(); renderBookings(); renderTrChats(); refreshNotifUI(); updateBookingUI(); skinNav(); renderProfileStats(); initFirebase();
     attachAC('natInput','natMenu',function(){ return NATIONALITIES; }, saveProfile);
     attachAC('destInput','destMenu',function(){ return DESTINATIONS; }, null);
     var _st=document.getElementById('svcType'); if(_st) _st.innerHTML=svcOptionsHtml();
