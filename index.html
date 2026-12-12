@@ -612,6 +612,11 @@
   /* tasti principali in ORO con testo scuro (fluidi) */
   .btn{background:linear-gradient(135deg,var(--goldb1),var(--goldb2));color:#20170a;box-shadow:0 14px 26px -14px rgba(207,154,72,.7)}
   .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+  /* tasti richieste (Accetta/Rifiuta/Messaggio) nei colori nuovi: oro / contorno navy / navy */
+  .reqcard .rqb.ok{background:linear-gradient(135deg,var(--goldb1),var(--goldb2))!important;color:#20170a!important;box-shadow:0 10px 20px -12px rgba(207,154,72,.8)}
+  .reqcard .rqb.no{background:#fff!important;color:var(--accent)!important;border:1.5px solid var(--accent)!important}
+  .reqcard .rqb.msg{background:var(--accent-d)!important;color:#fff!important}
+  .reqcard .rq-state.ok{background:rgba(207,154,72,.14)!important;color:var(--gold)!important}
   /* elementi su fondo blu notte: testo BIANCO (il tema verde li aveva messi scuri) */
   .bub.me,.cday.pick,.cal .d.on,.check,.badge,.inbar .send,.crop-actions .ok,
   .seg button.on,.chip.lvl,.savebtn{color:#fff}
@@ -1203,7 +1208,7 @@
 
     <!-- ============ PHOTOGRAPHER DASHBOARD ============ -->
     <div class="view" id="ph_dash">
-      <div class="topbar"><span class="back" onclick="goBack()">‹</span><span class="brand">PHOllowME</span><span style="margin-left:auto;display:flex;gap:10px;align-items:center"><span class="chip lvl" data-i18n="lvl_expert">★ Esperto</span><span onclick="show('settings')" style="cursor:pointer;font-size:18px" aria-label="Impostazioni">⚙️</span></span></div>
+      <div class="topbar"><span class="hm-avatar myAvatar" onclick="show('account')" style="width:36px;height:36px;font-size:14px;cursor:pointer"><span class="ini">?</span></span><span style="margin-left:auto;display:flex;gap:10px;align-items:center"><span class="chip lvl" data-i18n="lvl_expert">★ Esperto</span><button type="button" class="hm-iconbtn" onclick="show('settings')" aria-label="Impostazioni" style="width:38px;height:38px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></span></div>
       <div class="scroll pad">
         <h2 class="ph-greet" id="phGreet">Buongiorno!</h2>
         <div class="ph-date" id="phDate">—</div>
