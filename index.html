@@ -567,6 +567,91 @@
     .screen{border-radius:0}
     .notch{display:none}
   }
+
+  /* =================================================================
+     TEMA CHIARO (2026-12-12) — crema + blu notte + oro.
+     Arriva DOPO il "tema verde bosco": ne vince i valori.
+     Gran parte delle regole usa le variabili, quindi basta ridefinirle;
+     qui sotto correggo solo i punti con colori fissi.
+     ================================================================= */
+  :root, :root[data-theme="dark"]{
+    --text:#1E2A3A; --text2:#4B5563; --grey:#606A79;
+    --accent:#20406A;           /* blu notte: primario, attivi, testo leggibile */
+    --accent-d:#17293F;         /* blu notte scuro: titoli */
+    --light:#EEF2F7;            /* riquadri evidenziati */
+    --line:#EBE3D4;            /* bordo sottile crema */
+    --gold:#B07A1E;            /* oro leggibile (testo/link) */
+    --goldb1:#E4BE79; --goldb2:#CF9A48;  /* oro dei tasti (gradiente) */
+    --track:#E7DECD;
+    --chatbg:#F4EEE3;
+    --glass:#FFFFFF;           /* card: bianche */
+    --glass2:#FAF5EC;          /* campi/segmenti: crema */
+    --glassbar:#FBF7F0;        /* barra in alto e input bar: quasi bianco */
+    --glassline:#EBE3D4;
+    --bg:#F4EEE3; --page:#ECE3D4; --screen:#FFFFFF;
+    --deco:rgba(207,154,72,.14);
+    color-scheme:light;
+  }
+  /* via la foto di bosco: fondo crema pulito dentro il telefono */
+  .screen::before{display:none!important}
+  .screen{background:#F3ECE0}
+  /* barra in alto / input chiari con testo blu notte; nav in basso blu notte */
+  .topbar,.inbar{background:rgba(251,247,240,.94);border-color:var(--line)}
+  .nav{background:#16283E;border-color:#16283E;-webkit-backdrop-filter:saturate(1.1) blur(10px);backdrop-filter:saturate(1.1) blur(10px)}
+  .nav>div{color:rgba(255,255,255,.66)}
+  .nav>div.on{color:var(--goldb1)}
+  /* card bianche con ombra morbida (aria) */
+  .ph-apptbox,.ph-tile,.revcard,.reqcard,.detailcard,.chatcard,.card,.svc,.calbox,.pbio,.acmenu,.chatmenu-box,.langmenu,.sheet-inner,.drawer .dpanel,.bub.them,.glasspanel{
+    box-shadow:0 12px 28px -20px rgba(23,42,65,.30)
+  }
+  /* tasti principali in ORO con testo scuro (fluidi) */
+  .btn{background:linear-gradient(135deg,var(--goldb1),var(--goldb2));color:#20170a;box-shadow:0 14px 26px -14px rgba(207,154,72,.7)}
+  .btn.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent);box-shadow:none}
+  /* elementi su fondo blu notte: testo BIANCO (il tema verde li aveva messi scuri) */
+  .bub.me,.cday.pick,.cal .d.on,.check,.badge,.inbar .send,.crop-actions .ok,
+  .seg button.on,.chip.lvl,.savebtn{color:#fff}
+  .nav>div.on{color:var(--goldb1)}
+  .brand{color:var(--accent)}
+  .chip.add{background:#fff;color:var(--accent);border-color:var(--line)}
+  input::placeholder,textarea::placeholder{color:#aab2bf}
+  #pnameIn{background:#fff;border-color:var(--line);color:var(--accent-d)}
+  #pnatSel,select.svc-in,select{color:var(--text)}
+  .head h1{color:var(--accent-d)} .head p{color:var(--grey)} .credit{color:var(--grey)} .credit a{color:var(--accent)}
+  .chatbg{background:var(--chatbg)}
+  .pbanner{background:#22405F}
+  /* bottoni in alto (menu/notifiche): barra ora chiara -> icona blu notte */
+  .hdrbtn{color:var(--accent)}
+  /* calendario Agenda: era vetro bianco con testo bianco -> card bianca, testo scuro */
+  .agcal{background:#fff;border-color:var(--line);box-shadow:0 12px 28px -20px rgba(23,42,65,.3)}
+  .agcal .ag-title,.agcal .ag-nav{color:var(--accent-d)}
+  .agcal .ag-wd{color:var(--grey)}
+  .agcal .ag-d{color:var(--text)}
+  .agcal .ag-d.today{box-shadow:inset 0 0 0 2px var(--accent)}
+  .agcal .ag-d.sel{box-shadow:0 0 0 2px var(--accent)}
+  .aglegend{color:var(--text2)}
+  /* ---- fluidità al tocco (richiesta: tasti più fluidi) ---- */
+  .btn,.btn.ghost,.chip,.seg button,.srow,.optrow,.roleopt,.loginbtn,.rqb,.cta,.savebtn,.iconbtn,.hdrbtn,.sendbtn,.fab{
+    transition:transform .13s ease, box-shadow .13s ease, background .2s ease
+  }
+  .btn:active{transform:translateY(1px) scale(.985)}
+  .chip:active,.seg button:active,.srow:active,.optrow:active,.roleopt:active,.rqb:active,.loginbtn:active{transform:scale(.96)}
+  .card,.destcard,.ph-tile,.revcard,.agrow{transition:transform .13s ease, box-shadow .13s ease}
+  .card:active,.agrow:active{transform:scale(.99)}
+
+  /* ================= LEVETTA RUOLO (viaggiatore / fotografo) ================= */
+  .phead{position:relative}
+  .roleline{display:flex;align-items:center;gap:9px}
+  .rolelbl{font-size:12.5px;font-weight:800;color:var(--accent-d);white-space:nowrap}
+  .rtoggle{position:relative;width:60px;height:32px;border-radius:999px;border:1px solid var(--line);background:#F0EADF;padding:0;cursor:pointer;flex:none;transition:transform .12s ease,background .25s ease;-webkit-appearance:none;appearance:none}
+  .rtoggle:active{transform:scale(.95)}
+  .rtoggle.ph{background:#E7EDF4}
+  .rtoggle .tr-ic{position:absolute;top:0;height:32px;width:28px;display:flex;align-items:center;justify-content:center;transition:opacity .2s ease}
+  .rtoggle .tr-left{left:2px;opacity:0}
+  .rtoggle.ph .tr-left{opacity:.5}
+  .rtoggle .tr-right{right:2px;opacity:.5}
+  .rtoggle.ph .tr-right{opacity:0}
+  .rtoggle .knob{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--goldb1),var(--goldb2));box-shadow:0 6px 12px -4px rgba(207,154,72,.9);display:flex;align-items:center;justify-content:center;transition:transform .28s cubic-bezier(.4,1.35,.5,1)}
+  .rtoggle.ph .knob{transform:translateX(28px)}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-auth-compat.js"></script>
@@ -1219,6 +1304,14 @@
           <svg class="pwave" viewBox="0 0 400 36" preserveAspectRatio="none"><path d="M0 22 Q100 2 200 16 T400 12 V36 H0 Z"/></svg>
         </div>
         <div class="phead">
+          <div class="roleline" style="position:absolute;top:56px;right:8px;z-index:4">
+            <span class="rolelbl" id="roleLbl">Viaggiatore</span>
+            <button type="button" class="rtoggle" id="roleToggle" role="switch" aria-checked="false" aria-label="Cambia ruolo: viaggiatore o fotografo" onclick="toggleRole()">
+              <span class="tr-ic tr-left" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="#20406A" stroke-width="1.7"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2" stroke="#20406A" stroke-width="1.7" stroke-linecap="round"/></svg></span>
+              <span class="tr-ic tr-right" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.4-2h7.2L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" stroke="#20406A" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" stroke="#20406A" stroke-width="1.6"/></svg></span>
+              <span class="knob" id="roleKnob" aria-hidden="true"></span>
+            </button>
+          </div>
           <div class="pavatar myAvatar" onclick="if(this.closest('#account').classList.contains('editing'))openPhotoSheet()"><span class="ini">MR</span><span class="cambadge" onclick="event.stopPropagation();openPhotoSheet()">📷</span></div>
           <input id="camInput" type="file" accept="image/*" capture="environment" onchange="uploadPhoto(this)" style="display:none">
           <input id="galInput" type="file" accept="image/*" onchange="uploadPhoto(this)" style="display:none">
@@ -1332,9 +1425,6 @@
           </div>
         </div>
         <div class="srow" style="cursor:pointer" onclick="show('payment_methods')"><span class="si">💳</span><div class="st"><b data-i18n="set_payment">Metodo di pagamento</b></div><span class="chev">›</span></div>
-        <div class="srow"><span class="si">👤</span><div class="st"><b data-i18n="acc_role">Ruolo</b></div>
-          <div class="seg" style="width:200px;margin:0"><button class="roleopt" data-role="traveler" onclick="switchRole('traveler')" style="font-size:12px" data-i18n="role_traveler">Viaggiatore</button><button class="roleopt" data-role="photographer" onclick="switchRole('photographer')" style="font-size:12px" data-i18n="role_photographer">Fotografo</button></div>
-        </div>
 
         <div class="sect" data-i18n="set_appearance">Aspetto</div>
         <b style="font-size:14px;color:var(--text);display:block;margin:4px 0 6px" data-i18n="set_theme">Tema</b>
@@ -2851,8 +2941,20 @@
   /* ---- role ---- */
   function setRole(r){ currentRole=r; markRole(); }
   function switchRole(r){ setRole(r); roleChosen=true; saveRole(); show(r==='photographer'?'ph_dash':'home'); }
+  var ICON_SUIT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="#20170a" stroke-width="1.9"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2" stroke="#20170a" stroke-width="1.9" stroke-linecap="round"/></svg>';
+  var ICON_CAM='<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.4-2h7.2L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" stroke="#20170a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" stroke="#20170a" stroke-width="1.8"/></svg>';
+  /* cambia ruolo restando sul profilo (la levetta si anima) */
+  function toggleRole(){ var r=currentRole==='photographer'?'traveler':'photographer'; setRole(r); roleChosen=true; saveRole(); }
   function markRole(){
     document.querySelectorAll('.roleopt').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-role')===currentRole); });
+    var ph=currentRole==='photographer';
+    var t=document.getElementById('roleToggle');
+    if(t){
+      t.classList.toggle('ph', ph);
+      t.setAttribute('aria-checked', ph?'true':'false');
+      var k=document.getElementById('roleKnob'); if(k) k.innerHTML=ph?ICON_CAM:ICON_SUIT;
+      var l=document.getElementById('roleLbl'); if(l){ var d=(typeof I18N!=='undefined' && (I18N[curLang]||I18N.it))||{}; l.textContent=ph?(d.role_photographer||'Fotografo'):(d.role_traveler||'Viaggiatore'); }
+    }
     /* #account è condiviso: il blocco disponibilità/servizi/attrezzatura si vede solo al fotografo */
     var b=document.getElementById('phProfileBlock'); if(b) b.style.display=(currentRole==='photographer')?'':'none';
   }
@@ -2881,7 +2983,7 @@
       if(dict[k]!==undefined) el.setAttribute('placeholder',dict[k]);
     });
     document.documentElement.setAttribute('lang',lang);
-    refreshPayBtn(); renderEquipChips(); updateGreeting(); renderFavDests(); renderPopularDests(); renderServices(); renderCalendar();
+    refreshPayBtn(); renderEquipChips(); updateGreeting(); renderFavDests(); renderPopularDests(); renderServices(); renderCalendar(); markRole();
   }
   function toggleLang(e){
     e.stopPropagation();
