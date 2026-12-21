@@ -628,7 +628,8 @@
   #pnatSel,select.svc-in,select{color:var(--text)}
   .head h1{color:var(--accent-d)} .head p{color:var(--grey)} .credit{color:var(--grey)} .credit a{color:var(--accent)}
   .chatbg{background:var(--chatbg)}
-  .pbanner{background:linear-gradient(180deg,rgba(23,42,65,.12),rgba(23,42,65,.5)),url('https://commons.wikimedia.org/wiki/Special:FilePath/Torre%20Bel%C3%A9m%20April%202009-4a.jpg?width=640') center/cover,#22405F}
+  /* banner: UNA sola immagine di sfondo + size:cover come valore singolo, così anche la foto caricata dall'utente (un solo layer) viene ritagliata a cover invece di restare a dimensione naturale */
+  .pbanner{background-color:#22405F;background-image:url('https://commons.wikimedia.org/wiki/Special:FilePath/Torre%20Bel%C3%A9m%20April%202009-4a.jpg?width=640');background-size:cover;background-position:center;background-repeat:no-repeat}
   #account .pbanner .pwave path{fill:#F3ECE0}
   /* profilo nuovo stile: riquadri statistiche + lista pulita (come anteprima) */
   #account .pm-stats{display:flex;gap:11px;margin:14px 0 12px}
@@ -723,6 +724,21 @@
   .hm-destcard .hm-pr{font-size:13px;font-weight:700;color:var(--grey)}
   .hm-rate{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--accent-d)}
   .hm-rate svg{display:block}
+  /* ---- Home fotografo in stile viaggiatore ---- */
+  .ph-badge{font-size:11px;font-weight:800;color:var(--gold);background:rgba(207,154,72,.16);padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .ph-sub{font-size:13.5px;font-weight:700;color:var(--grey);margin:-12px 0 20px}
+  .hm-apptcard{flex:none;width:172px;cursor:pointer;transition:transform .14s ease}
+  .hm-apptcard:active{transform:scale(.96)}
+  .hm-apptcard .hm-apic{position:relative;width:172px;height:124px;border-radius:18px;overflow:hidden;box-shadow:0 14px 26px -16px rgba(23,42,65,.55);background:var(--accent-d);background-size:cover;background-position:center}
+  .hm-apptcard .hm-apic>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .hm-apptcard .hm-apshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,25,40,0) 38%,rgba(14,25,40,.74))}
+  .hm-apptcard .hm-aptag{position:absolute;top:9px;left:9px;background:rgba(255,255,255,.94);color:var(--accent-d);font-size:10.5px;font-weight:800;padding:5px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;max-width:150px}
+  .hm-apptcard .hm-aptag svg{width:13px;height:13px;flex:none}
+  .hm-apptcard .hm-aptag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hm-apptcard .hm-apwhen{position:absolute;left:11px;bottom:9px;color:#fff;font-size:12.5px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+  .hm-apptcard .hm-adn{font-size:15.5px;font-weight:800;color:var(--text);margin:11px 0 3px}
+  .hm-apptcard .hm-alc{font-size:13px;font-weight:700;color:var(--grey)}
+  .hm-apptempty{font-size:14px;font-weight:600;color:var(--grey);padding:6px 2px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-auth-compat.js"></script>
@@ -1208,18 +1224,34 @@
 
     <!-- ============ PHOTOGRAPHER DASHBOARD ============ -->
     <div class="view" id="ph_dash">
-      <div class="topbar"><span class="hm-avatar myAvatar" onclick="show('account')" style="width:36px;height:36px;font-size:14px;cursor:pointer"><span class="ini">?</span></span><span style="margin-left:auto;display:flex;gap:10px;align-items:center"><span class="chip lvl" data-i18n="lvl_expert">★ Esperto</span><button type="button" class="hm-iconbtn" onclick="show('settings')" aria-label="Impostazioni" style="width:38px;height:38px"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg></button></span></div>
-      <div class="scroll pad">
-        <h2 class="ph-greet" id="phGreet">Buongiorno!</h2>
-        <div class="ph-date" id="phDate">—</div>
-        <div class="ph-loc" id="phLoc"></div>
-        <svg class="ph-wave" viewBox="0 0 400 26" preserveAspectRatio="none"><path d="M0 19 Q100 3 200 13 T400 7"/></svg>
-        <div class="ph-apptbox" id="phNextAppt" onclick="openApptDetailFromBox()">
-          <div class="pa-title" data-i18n="ph_next_appt">Prossimo appuntamento</div>
-          <div class="pa-date" id="phApptDate">—</div>
-          <div class="pa-loc" id="phApptLoc">—</div>
+      <div class="scroll pad hm-scroll">
+        <div class="hm-apphdr">
+          <div class="hm-me" onclick="show('account')">
+            <div class="hm-avatar myAvatar"><span class="ini">?</span></div>
+            <div style="min-width:0">
+              <div class="hm-hi" id="phHomeHi" data-i18n="home_hi">Buongiorno</div>
+              <div class="hm-nm"><span class="acctName">Ospite</span>
+                <span class="ph-badge" data-i18n="lvl_expert">★ Esperto</span>
+              </div>
+            </div>
+          </div>
+          <div class="hm-acts">
+            <button type="button" class="hm-iconbtn" onclick="openRequests()" aria-label="Nuove richieste">
+              <span class="hm-alert" id="phReqDot" style="display:none"></span>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9a6 6 0 1112 0c0 5 2 6 2 6H4s2-1 2-6z" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 20a2 2 0 004 0" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" class="hm-iconbtn" onclick="show('settings')" aria-label="Impostazioni">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+            </button>
+          </div>
         </div>
-        <p class="muted" id="phNoAppt" style="display:none;margin:0 0 16px;text-align:center" data-i18n="appt_none">Nessun appuntamento in programma.</p>
+
+        <div class="hm-hero" id="phHero">Chi fotograferai <span class="hm-g">oggi?</span></div>
+        <div class="ph-sub" id="phDate">—</div>
+
+        <div class="hm-sechead"><h2 data-i18n="ph_upcoming">Prossimi appuntamenti</h2><a onclick="openAgenda()" data-i18n="see_all">Vedi tutto</a></div>
+        <div class="hm-dests" id="phApptCards"></div>
+        <div style="height:8px"></div>
 
         <div class="ph-tiles">
           <div class="ph-tile tap" onclick="openMyReviews()">
@@ -2994,6 +3026,29 @@
     if(!chatById(r.id)) PH_REQ_CHATS.push({id:r.id, name:r.client, sub:r.svc+' · '+r.city, time:'ora', msgs:[{me:false,t:r.first,tm:'ora'}]});
     openChat(r.id);
   }
+  /* --- card appuntamento in stile Home viaggiatore: foto città + servizio + data, apribili al tocco --- */
+  function phUpcoming(){
+    var all=PH_APPOINTMENTS.concat(PH_WEEK);
+    return all.slice().sort(function(a,b){ return String(a.iso||'').localeCompare(String(b.iso||'')); });
+  }
+  function phApptCardHtml(a){
+    var u=(typeof DEST_PHOTO!=='undefined' && DEST_PHOTO[a.city])||'';
+    return '<div class="hm-apptcard" onclick="openApptDetail(\''+a.id+'\')">'
+      +'<div class="hm-apic"'+(u?' style="background-image:url(\''+u+'\')"':'')+'>'
+        +'<div class="hm-apshade"></div>'
+        +'<span class="hm-aptag">'+svcMiniIcon(a.svc)+'<span>'+escHtml(a.svc)+'</span></span>'
+        +'<span class="hm-apwhen">📅 '+escHtml(shortDate(a.iso))+'</span>'
+      +'</div>'
+      +'<div class="hm-adn">'+escHtml(a.client)+'</div>'
+      +'<div class="hm-alc">📍 '+escHtml(a.city)+'</div>'
+    +'</div>';
+  }
+  function renderPhApptCards(){
+    var el=document.getElementById('phApptCards'); if(!el) return;
+    var arr=phUpcoming();
+    if(!arr.length){ var d=I18N[curLang]||I18N.it||{}; el.innerHTML='<div class="hm-apptempty">'+escHtml(d.appt_none||'Nessun appuntamento in programma.')+'</div>'; return; }
+    el.innerHTML=arr.map(phApptCardHtml).join('');
+  }
   var nextApptId=null;
   function renderNextAppt(){
     var box=document.getElementById('phNextAppt'), empty=document.getElementById('phNoAppt');
@@ -3005,8 +3060,10 @@
     var le=document.getElementById('phApptLoc'); if(le) le.innerHTML='📍 '+escHtml(a.city)+' · '+escHtml(a.svc);
   }
   function renderPhHome(){
+    var info=phGreetInfo(), d=I18N[curLang]||I18N.it||{};
+    var hi=document.getElementById('phHomeHi'); if(hi) hi.textContent=d[info.key]||hi.textContent;
     var g=document.getElementById('phGreet');
-    if(g){ var info=phGreetInfo(), d=I18N[curLang]||I18N.it||{}, fn=greetFirstName();
+    if(g){ var fn=greetFirstName();
       g.innerHTML='<span>'+escHtml((d[info.key]||'')+(fn?(' '+fn):''))+'!</span> '+greetIconSvg(info.icon); }
     var now=new Date(), de=document.getElementById('phDate');
     if(de){ var wd=now.toLocaleDateString(curLang,{weekday:'long'}); wd=wd.charAt(0).toUpperCase()+wd.slice(1);
@@ -3014,12 +3071,15 @@
     var loc=(document.getElementById('avLoc')||{}).value||'', le=document.getElementById('phLoc');
     if(le){ if(loc){ le.innerHTML='📍 '+escHtml(loc); le.style.display=''; } else { le.style.display='none'; } }
     renderNextAppt();
+    renderPhApptCards();
     renderPhStats();
     renderMyReviews();
     renderRequests();
     renderEarnings();
     renderWeek();
     renderAgenda();
+    var _dot=document.getElementById('phReqDot'), _nr=document.getElementById('phNewReq');
+    if(_dot) _dot.style.display=(_nr && parseInt(_nr.textContent,10)>0)?'':'none';
   }
   function openApptDetailFromBox(){ if(nextApptId) openApptDetail(nextApptId); }
   var currentApptId=null;
@@ -3107,8 +3167,15 @@
   function switchRole(r){ setRole(r); roleChosen=true; saveRole(); show(r==='photographer'?'ph_dash':'home'); }
   var ICON_SUIT='<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="#20170a" stroke-width="1.9"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2" stroke="#20170a" stroke-width="1.9" stroke-linecap="round"/></svg>';
   var ICON_CAM='<svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.4-2h7.2L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" stroke="#20170a" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" stroke="#20170a" stroke-width="1.8"/></svg>';
-  /* cambia ruolo restando sul profilo (la levetta si anima) */
-  function toggleRole(){ var r=currentRole==='photographer'?'traveler':'photographer'; setRole(r); roleChosen=true; saveRole(); }
+  /* cambia ruolo e porta SUBITO alla home del nuovo ruolo: il cambio si vede al volo, senza ricaricare */
+  function toggleRole(){
+    var r=currentRole==='photographer'?'traveler':'photographer';
+    setRole(r); roleChosen=true; saveRole();
+    if(r==='photographer'){ if(typeof renderPhHome==='function') renderPhHome(); }
+    else { if(typeof updateGreeting==='function') updateGreeting(); if(typeof renderPopularDests==='function') renderPopularDests(); if(typeof renderFavDests==='function') renderFavDests(); }
+    if(typeof skinNav==='function') skinNav();
+    show(r==='photographer'?'ph_dash':'home');
+  }
   function markRole(){
     document.querySelectorAll('.roleopt').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-role')===currentRole); });
     var ph=currentRole==='photographer';
@@ -3136,13 +3203,13 @@
   /* ---- i18n ---- */
   /* stringhe nuove della Home/Profilo (stile anteprima), tradotte a parte: il dizionario principale resta invariato */
   var HM_I18N={
-    it:{home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da'},
-    en:{home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From'},
-    es:{home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde'},
-    fr:{home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès'},
-    de:{home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab'},
-    zh:{home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至'},
-    ja:{home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約'}
+    it:{home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da',ph_hero:'Chi fotograferai oggi?',ph_upcoming:'Prossimi appuntamenti'},
+    en:{home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From',ph_hero:'Who will you shoot today?',ph_upcoming:'Upcoming shoots'},
+    es:{home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde',ph_hero:'¿A quién fotografiarás hoy?',ph_upcoming:'Próximas sesiones'},
+    fr:{home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès',ph_hero:"Qui photographies-tu aujourd'hui ?",ph_upcoming:'Prochaines séances'},
+    de:{home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab',ph_hero:'Wen fotografierst du heute?',ph_upcoming:'Nächste Termine'},
+    zh:{home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至',ph_hero:'今天拍谁？',ph_upcoming:'即将到来的拍摄'},
+    ja:{home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約',ph_hero:'今日は誰を撮る？',ph_upcoming:'今後の撮影'}
   };
   function hmDict(){ return HM_I18N[curLang]||HM_I18N.it||{}; }
   function setLang(lang){
@@ -3163,6 +3230,9 @@
     var hero=document.getElementById('homeHero');
     if(hero && hm.home_hero){ var t=hm.home_hero, i=t.lastIndexOf(' ');
       hero.innerHTML = (i>0) ? (escHtml(t.slice(0,i+1))+'<span class="hm-g">'+escHtml(t.slice(i+1))+'</span>') : escHtml(t); }
+    var phero=document.getElementById('phHero');
+    if(phero && hm.ph_hero){ var pt=hm.ph_hero, pi=pt.lastIndexOf(' ');
+      phero.innerHTML = (pi>0) ? (escHtml(pt.slice(0,pi+1))+'<span class="hm-g">'+escHtml(pt.slice(pi+1))+'</span>') : escHtml(pt); }
     document.documentElement.setAttribute('lang',lang);
     refreshPayBtn(); renderEquipChips(); updateGreeting(); renderFavDests(); renderPopularDests(); renderServices(); renderCalendar(); markRole();
   }
