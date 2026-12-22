@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#F3ECE0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -316,6 +316,9 @@
   .dcard .ov{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0) 58%);z-index:2}
   .dcard .dname{position:absolute;left:12px;bottom:10px;font-size:15px;font-weight:600;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.45)}
   .dcard .dfav{position:absolute;top:8px;right:8px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer}
+  /* Home viaggiatore: icone/tessere dei servizi piu' piccole (circa meta') */
+  #homeServices .dcard{flex:0 0 110px;height:72px;border-radius:13px}
+  #homeServices .dcard .dname{left:8px;bottom:6px;font-size:12px}
   .dplace{flex:0 0 220px;height:140px;border:2px dashed var(--line);border-radius:18px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--grey);font-size:13px;padding:12px}
   .dgrid .dplace{flex:none;width:auto;height:122px;grid-column:1/-1}
   .seetile{flex:0 0 220px;height:140px;border:2px dashed var(--accent);border-radius:18px;background:var(--light);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--accent-d);font-weight:700;font-size:14px;cursor:pointer}
@@ -569,6 +572,11 @@
     .phone{width:100%;height:100vh;height:100dvh;border-radius:0;padding:0;box-shadow:none;background:transparent}
     .screen{border-radius:0}
     .notch{display:none}
+    /* App a schermo intero (viewport-fit=cover): riservo lo spazio delle barre di sistema del telefono così il
+       contenuto non ci va sotto. In ALTO resta la status bar (orologio/batteria/notifiche); in BASSO la barra di
+       navigazione diventa trasparente sul crema e non copre più la barra dell'app. */
+    .view{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+    .topbar{padding-top:16px}
   }
 
   /* =================================================================
@@ -739,6 +747,7 @@
   .hm-apptcard .hm-adn{font-size:15.5px;font-weight:800;color:var(--text);margin:11px 0 3px}
   .hm-apptcard .hm-alc{font-size:13px;font-weight:700;color:var(--grey)}
   .hm-apptempty{font-size:14px;font-weight:600;color:var(--grey);padding:6px 2px}
+  .svc-desc{font-size:15px;line-height:1.55;color:var(--text);font-weight:600;margin:2px 2px 0}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-auth-compat.js"></script>
@@ -867,13 +876,6 @@
           <button type="button" class="hm-filter" onclick="show('search')" aria-label="Filtri">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M6 12h12M10 18h4" stroke="#fff" stroke-width="1.9" stroke-linecap="round"/></svg>
           </button>
-        </div>
-
-        <div class="hm-chips">
-          <button type="button" class="hm-chip on" onclick="show('search')" data-i18n="home_c_all">Tutti</button>
-          <button type="button" class="hm-chip" onclick="show('search')">Follow me</button>
-          <button type="button" class="hm-chip" onclick="show('search')" data-i18n="home_c_couples">Coppie</button>
-          <button type="button" class="hm-chip" onclick="show('search')" data-i18n="home_c_families">Famiglie</button>
         </div>
 
         <div class="hm-feat" onclick="openDest('Santorini')">
@@ -1196,7 +1198,7 @@
       <div class="topbar"><span class="back" onclick="goBack()">‹</span><h2 id="svcDetailTitle">Servizio</h2></div>
       <div class="scroll pad">
         <div class="dcard" id="svcDetailBanner" style="height:130px;margin-bottom:14px;cursor:default"></div>
-        <p class="muted" data-i18n="svc_detail_soon">La descrizione di questo servizio arriverà presto.</p>
+        <p class="svc-desc" id="svcDetailDesc"></p>
       </div>
     </div>
 
@@ -1635,6 +1637,67 @@
   var SPECS=['Follow me','Vacanza','Evento','Reportage','Coppie','Famiglie'];
   /* unica lista dei tipi di servizio: la usano sia il viaggiatore (#svcType) sia il fotografo (servizi) */
   var SERVICE_TYPES=['Follow me','Vacanza','Evento','Reportage','Coppie','Famiglie'];
+  /* Descrizione di ogni tipo di servizio (nelle 7 lingue). Sono tutte categorie di servizi fotografici,
+     tranne "Follow me": il fotografo accompagna con discrezione il viaggiatore per un'intera giornata
+     o per un tempo prestabilito, in uno o più luoghi. */
+  var SVC_DESC={
+    'Follow me':{
+      it:"Il fotografo ti segue per un'intera giornata o per un tempo prestabilito, in uno o più luoghi, accompagnando il viaggiatore con discrezione durante le sue attività.",
+      en:"The photographer follows you for a whole day or for a set amount of time, in one or more places, accompanying the traveller discreetly throughout their activities.",
+      es:"El fotógrafo te acompaña durante un día entero o un tiempo acordado, en uno o varios lugares, siguiendo al viajero con discreción durante sus actividades.",
+      fr:"Le photographe vous suit pendant une journée entière ou pour une durée convenue, dans un ou plusieurs lieux, en accompagnant le voyageur avec discrétion tout au long de ses activités.",
+      de:"Der Fotograf begleitet dich einen ganzen Tag oder für eine vereinbarte Zeit, an einem oder mehreren Orten, und folgt dem Reisenden diskret bei seinen Aktivitäten.",
+      zh:"摄影师全天或在约定的时间内陪伴你，在一个或多个地点，低调地跟随旅行者，记录其活动。",
+      ja:"カメラマンが丸一日、または決められた時間、一つまたは複数の場所で、旅行者にさりげなく同行して活動を撮影します。"
+    },
+    'Vacanza':{
+      it:"Servizio fotografico durante la tua vacanza: paesaggi, luoghi e momenti di viaggio da ricordare.",
+      en:"A photo session during your holiday: landscapes, places and travel moments to remember.",
+      es:"Sesión de fotos durante tus vacaciones: paisajes, lugares y momentos de viaje para recordar.",
+      fr:"Séance photo pendant vos vacances : paysages, lieux et moments de voyage à garder en mémoire.",
+      de:"Fotoshooting während deines Urlaubs: Landschaften, Orte und Reisemomente zum Erinnern.",
+      zh:"度假期间的拍摄：记录风景、地点和旅途中值得回忆的瞬间。",
+      ja:"旅行中の撮影：風景や場所、旅の思い出の瞬間を残します。"
+    },
+    'Evento':{
+      it:"Copertura fotografica di un evento: feste, cerimonie e celebrazioni speciali.",
+      en:"Photo coverage of an event: parties, ceremonies and special celebrations.",
+      es:"Cobertura fotográfica de un evento: fiestas, ceremonias y celebraciones especiales.",
+      fr:"Couverture photo d'un événement : fêtes, cérémonies et célébrations spéciales.",
+      de:"Fotografische Begleitung einer Veranstaltung: Feiern, Zeremonien und besondere Anlässe.",
+      zh:"活动拍摄：聚会、仪式和特别庆典的摄影记录。",
+      ja:"イベントの撮影：パーティーや式典、特別なお祝いを記録します。"
+    },
+    'Reportage':{
+      it:"Racconto per immagini in stile documentaristico di una giornata, di un luogo o di una storia.",
+      en:"A documentary-style visual story of a day, a place or a moment.",
+      es:"Un relato visual de estilo documental de un día, un lugar o una historia.",
+      fr:"Un récit en images de style documentaire d'une journée, d'un lieu ou d'une histoire.",
+      de:"Eine Bildgeschichte im Dokumentarstil von einem Tag, einem Ort oder einem Moment.",
+      zh:"以纪实风格记录一天、一个地方或一个故事的影像。",
+      ja:"一日や場所、物語をドキュメンタリー風に写真で綴ります。"
+    },
+    'Coppie':{
+      it:"Servizio dedicato alle coppie: ritratti romantici per fidanzamenti, anniversari o semplici fughe.",
+      en:"A session for couples: romantic portraits for engagements, anniversaries or getaways.",
+      es:"Sesión para parejas: retratos románticos para compromisos, aniversarios o escapadas.",
+      fr:"Séance pour les couples : portraits romantiques pour fiançailles, anniversaires ou escapades.",
+      de:"Shooting für Paare: romantische Porträts für Verlobung, Jahrestag oder Auszeit.",
+      zh:"情侣专属拍摄：为订婚、纪念日或出游拍摄浪漫肖像。",
+      ja:"カップル向けの撮影：婚約や記念日、お出かけのロマンチックなポートレート。"
+    },
+    'Famiglie':{
+      it:"Servizio dedicato alle famiglie: ritratti di gruppo, bambini e momenti da condividere.",
+      en:"A session for families: group portraits, children and moments to share.",
+      es:"Sesión para familias: retratos de grupo, niños y momentos para compartir.",
+      fr:"Séance pour les familles : portraits de groupe, enfants et moments à partager.",
+      de:"Shooting für Familien: Gruppenporträts, Kinder und gemeinsame Momente.",
+      zh:"家庭专属拍摄：合影、孩子和值得分享的时刻。",
+      ja:"家族向けの撮影：集合写真や子ども、共有したい瞬間を撮影します。"
+    }
+  };
+  var curSvcDetail=null; /* ultimo servizio aperto nel dettaglio, per aggiornare la descrizione al cambio lingua */
+  function svcDesc(svc){ var d=SVC_DESC[svc]||{}; return d[curLang]||d.it||''; }
   function svcOptionsHtml(){ return SERVICE_TYPES.map(function(s){ return '<option>'+escHtml(s)+'</option>'; }).join(''); }
   /* riquadro tariffa: si scrive solo il numero, la € e' fissa e non cancellabile */
   function rateCell(lbl){
@@ -1953,9 +2016,11 @@
     var b=document.getElementById('allServicesGrid'); if(b) b.innerHTML=SERVICE_TYPES.map(serviceCardHtml).join('');
   }
   function openService(svc){
+    curSvcDetail=svc;
     var t=document.getElementById('svcDetailTitle'); if(t) t.textContent=svc;
     var b=document.getElementById('svcDetailBanner');
     if(b){ b.style.background=cityGrad(svc); b.innerHTML=(SERVICE_SCENES[svc]||SERVICE_SCENES._def)+tphotoHtml(SERVICE_PHOTO_KW[svc]||'photography',600,360,hashHue(svc))+'<div class="ov"></div><span class="dname" style="font-size:16px">'+escHtml(svc)+'</span>'; }
+    var dd=document.getElementById('svcDetailDesc'); if(dd) dd.textContent=svcDesc(svc);
     show('service_detail');
   }
   /* ---- Prenotazioni: card "polaroid" (profili di esempio) ---- */
@@ -2262,6 +2327,26 @@
   }
 
   var navStack=[];
+  /* Viste "principali" su cui restare dopo un reload: 't'=viaggiatore, 'p'=fotografo, 'both'=condivise.
+     Le pagine di DETTAGLIO (dipendono da un elemento scelto: risultati, scheda fotografo, chat aperta,
+     dettaglio appuntamento/prenotazione) NON si salvano → al reload si torna all'ultima pagina principale. */
+  var RESTORE_VIEWS={
+    home:'t', search:'t', bookings:'t', tr_chats:'t', favorites:'t', saved:'t',
+    popular_dests:'t', fav_dests:'t', all_services:'t',
+    ph_dash:'p', ph_requests:'p', ph_reviews:'p', ph_earnings:'p', ph_week:'p', ph_avail:'p', ph_chats:'p',
+    account:'both', settings:'both', payment_methods:'both'
+  };
+  function saveLastView(id){ if(RESTORE_VIEWS[id]){ try{ localStorage.setItem('phollowme_lastview', id); }catch(e){} } }
+  function loadLastView(){ try{ return localStorage.getItem('phollowme_lastview')||''; }catch(e){ return ''; } }
+  /* vista da mostrare dopo un reload: l'ultima principale, se compatibile col ruolo; altrimenti la home del ruolo */
+  function restoreView(role){
+    var home = (role==='photographer') ? 'ph_dash' : 'home';
+    var last = loadLastView(), tag = RESTORE_VIEWS[last];
+    if(!tag) return home;
+    if(tag==='both') return last;
+    if(tag==='p') return (role==='photographer') ? last : home;
+    return (role==='photographer') ? home : last; /* tag==='t' */
+  }
   function _activate(id){
     if(id==='search'){ document.body.classList.remove('nearby'); }
     var target=document.getElementById(id); if(!target) return;
@@ -2269,6 +2354,7 @@
     screen.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
     target.classList.add('active');
     var sc=target.querySelector('.scroll'); if(sc) sc.scrollTop=0;
+    saveLastView(id); /* così dopo un reload l'app resta sulla pagina corrente, non torna alla home */
     /* liste chat: ridisegno e azzero la selezione uscendo */
     if(id==='tr_chats'){ clearChatSel(); renderTrChats(); }
     else if(id==='ph_chats'){ clearChatSel(); renderPhChats(); }
@@ -2661,7 +2747,7 @@
     applyNotifPrefs(); refreshNotifUI();
     if(u.photoURL && !accountPhoto){ setPhotoUrl(u.photoURL); }
     var r=loadRole();
-    if(r){ roleChosen=true; setRole(r); _activate(r==='photographer'?'ph_dash':'home'); }
+    if(r){ roleChosen=true; setRole(r); _activate(restoreView(r)); }
     else { roleChosen=false; _activate('welcome'); }
   }
   function setName(v){ v=(v||'').trim(); if(!v) return; accountName=v; saveName(); updateAccountUI(); try{ if(fbAuth&&fbAuth.currentUser) fbAuth.currentUser.updateProfile({displayName:v}); }catch(e){} }
@@ -3235,6 +3321,7 @@
       phero.innerHTML = (pi>0) ? (escHtml(pt.slice(0,pi+1))+'<span class="hm-g">'+escHtml(pt.slice(pi+1))+'</span>') : escHtml(pt); }
     document.documentElement.setAttribute('lang',lang);
     refreshPayBtn(); renderEquipChips(); updateGreeting(); renderFavDests(); renderPopularDests(); renderServices(); renderCalendar(); markRole();
+    if(curSvcDetail){ var _dd=document.getElementById('svcDetailDesc'); if(_dd) _dd.textContent=svcDesc(curSvcDetail); }
   }
   function toggleLang(e){
     e.stopPropagation();
