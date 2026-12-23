@@ -1482,8 +1482,8 @@
     <!-- ============ ACCOUNT (profilo utente) ============ -->
     <div class="view" id="account">
       <div class="scroll pad" style="padding-top:0">
-        <!-- ===== PROFILO VIAGGIATORE: compositore di un annuncio di servizio (stile home) ===== -->
-        <div id="travComposer" class="trav-only">
+        <!-- ===== PROFILO FOTOGRAFO: compositore di un annuncio di servizio (stile home) ===== -->
+        <div id="travComposer" class="ph-only">
           <div class="hm-apphdr">
             <div class="hm-me" style="cursor:default">
               <div class="hm-avatar myAvatar"><span class="ini">?</span></div>
@@ -1543,8 +1543,8 @@
           <div style="height:12px"></div>
         </div>
 
-        <!-- ===== PROFILO FOTOGRAFO: layout esistente (banner, bio, servizi, ecc.) ===== -->
-        <div id="stdProfile" class="ph-only">
+        <!-- ===== PROFILO VIAGGIATORE: layout classico (banner, bio, statistiche, lista) ===== -->
+        <div id="stdProfile" class="trav-only">
         <div class="pbanner" id="pBanner">
           <span class="back" onclick="goBack()" style="position:absolute;top:8px;left:8px;color:#fff;font-size:26px;text-shadow:0 1px 4px rgba(0,0,0,.5);z-index:2;cursor:pointer">‹</span>
           <span class="banner-edit" onclick="pickBanner()" data-i18n="acc_banner_edit">📷 Cambia banner</span>
@@ -3421,7 +3421,7 @@
     document.querySelectorAll('.rolelbl').forEach(function(l){ l.textContent=ph?(d.role_photographer||'Fotografo'):(d.role_traveler||'Viaggiatore'); });
     /* #account è condiviso: il blocco disponibilità/servizi/attrezzatura si vede solo al fotografo */
     var b=document.getElementById('phProfileBlock'); if(b) b.style.display=ph?'':'none';
-    /* profilo condiviso: layout viaggiatore (compositore) vs fotografo (esistente), e barra giusta */
+    /* profilo condiviso: fotografo = compositore annuncio, viaggiatore = layout classico; barra giusta per ruolo */
     var acc=document.getElementById('account'); if(acc) acc.classList.toggle('as-ph', ph);
   }
 
