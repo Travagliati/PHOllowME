@@ -536,7 +536,7 @@
   .pavatar .cambadge,.avatar .cambadge{color:#0b2a1a}
   /* "Invia messaggio" resta BLU: se prendesse l'accento verde si confonderebbe con "Accetta" */
   .reqcard .rqb.msg{background:#1E90D6;color:#fff}
-  .seg button.on{background:var(--accent);color:#0b2a1a;font-weight:700;box-shadow:none}
+  .seg button.on{background:var(--accent);color:#fff;font-weight:700;box-shadow:none}
   .btn.ghost{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.55)}
   .chip.add{background:rgba(255,255,255,.10);color:#fff;border-color:rgba(255,255,255,.55)}
   .chip.lvl{background:var(--accent);color:#0b2a1a}
@@ -755,7 +755,33 @@
   #account .acc-nav-ph{display:none}
   #account.as-ph .acc-nav-ph{display:flex}
   #account.as-ph .acc-nav-trav{display:none}
-  #travComposer{padding-top:14px}
+  #account.as-ph .pbanner .banner-edit{display:block;font-size:13px;font-weight:700;padding:9px 14px}
+  #account.as-ph .pavatar .cambadge{display:flex}
+  #account.as-ph .pm-list .trav-only+.prow:not(.trav-only){border-top:none}
+  /* riquadri del profilo fotografo (stesso stile delle altre card) */
+  .pr-cards{margin-top:18px}
+  .pr-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 14px 30px -24px rgba(23,42,65,.4)}
+  .pr-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .pr-h .pic{width:38px;height:38px;border-radius:12px;background:var(--light);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+  .pr-h h3{flex:1;margin:0;font-size:16px;font-weight:800;color:var(--accent-d);letter-spacing:-.2px}
+  .pr-saved{font-size:12px;font-weight:800;color:#16794a;opacity:0;transition:opacity .2s}
+  .pr-saved.show{opacity:1}
+  .pr-hint{font-size:13px;font-weight:600;color:var(--grey);margin:0 0 12px}
+  .pr-in{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;background:var(--glass2);color:var(--text);font-family:inherit;font-size:16px;font-weight:500;line-height:1.45;padding:12px 14px;outline:none}
+  .pr-in:focus{border-color:var(--accent)}
+  textarea.pr-in{resize:none;min-height:104px;field-sizing:content}
+  .pr-add{display:flex;gap:9px;margin-top:4px}
+  .pr-add .pr-in{flex:1}
+  .pr-addbtn{flex:none;border:none;border-radius:14px;background:var(--accent-d);color:#fff;font-family:inherit;font-size:14px;font-weight:800;padding:0 16px;cursor:pointer;transition:transform .12s ease}
+  .pr-addbtn:active{transform:scale(.96)}
+  .pr-card .chip{display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;padding:9px 14px;margin:0 7px 8px 0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+  .pr-card #specChips{margin-bottom:-8px}
+  .pr-x{border:none;background:none;color:inherit;font-size:19px;line-height:1;padding:8px 10px;margin:-8px -12px -8px 2px;cursor:pointer;opacity:.65}
+  /* "I miei servizi" nella Home fotografo */
+  #travComposer{margin:14px 0 26px}
+  #tvSec,#tvAddBtn{scroll-margin-top:14px}
+  #ph_dash #pfGrid{margin-bottom:20px}
+  .hm-hero.tv-formttl{font-size:23px;letter-spacing:-.5px;margin:20px 0 14px}
   /* riquadro unico "di un altro colore": azzurro tenue della palette, con card bianche dentro */
   .tv-card{background:var(--light);border:1px solid #E1E8F1;border-radius:22px;padding:16px 15px 14px;margin-bottom:18px;box-shadow:0 20px 40px -26px rgba(23,41,63,.55)}
   .tv-card .field{background:#fff;border-color:#E6ECF4;margin-bottom:12px}
@@ -786,9 +812,14 @@
   .btn-navy{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--accent-d);color:#fff;border:none;border-radius:18px;padding:17px;font-size:16px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 18px 34px -16px rgba(23,41,63,.7);transition:transform .12s ease,filter .15s ease}
   .btn-navy:active{transform:scale(.97)}
   .btn-navy:hover{filter:brightness(1.08)}
-  .tv-added{display:none;text-align:center;color:#16794a;font-weight:800;font-size:14px;margin-top:12px}
+  .tv-added{display:none;color:#16794a;font-weight:800;font-size:14px;margin:-4px 0 12px}
   .tv-added.show{display:block;animation:tvPop .25s ease}
   @keyframes tvPop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  /* tasto "+ Aggiungi servizio" (toggle) + box compositore a scomparsa + tasto Salva */
+  .tv-addbtn{margin-top:14px}
+  #tvComposerBox{margin-top:14px;animation:tvPop .2s ease}
+  /* stato vuoto: nessun servizio ancora creato */
+  .tv-empty{color:var(--grey);font-size:14px;background:#fff;border:1px dashed #D7DEE8;border-radius:16px;padding:18px 14px;text-align:center}
   /* campo "Date" tappabile + calendario a intervallo inline nel compositore */
   .tv-datefield{cursor:pointer}
   .tv-daterow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
@@ -803,7 +834,6 @@
   .tv-warn.show{display:block;animation:tvPop .2s ease}
   /* lista riquadri riassuntivi del servizio aggiunto (stile card con foto città) */
   .tv-list{margin-top:4px}
-  .tv-lh{font-size:12px;font-weight:800;color:var(--accent-d);text-transform:uppercase;letter-spacing:.6px;margin:14px 2px 11px}
   .tv-sum{position:relative;border-radius:20px;overflow:hidden;background:#fff;border:1px solid #E6ECF4;box-shadow:0 18px 34px -24px rgba(23,41,63,.5);margin-bottom:14px}
   .tv-sph{position:relative;height:120px;background:var(--accent-d);background-size:cover;background-position:center}
   .tv-sph .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,25,40,.04) 28%,rgba(14,25,40,.82))}
@@ -1327,6 +1357,72 @@
         <div class="hm-dests" id="phApptCards"></div>
         <div style="height:8px"></div>
 
+        <!-- ===== I MIEI SERVIZI: riquadri salvati + modulo a scomparsa (spostato qui dal profilo il 2026-12-29) ===== -->
+        <div id="travComposer">
+          <div class="hm-sechead" id="tvSec"><h2 data-i18n="tv_services_title">I miei servizi</h2></div>
+          <div id="tvAdded" class="tv-added" data-i18n="tv_add_done">✓ Annuncio aggiunto</div>
+          <div id="tvList" class="tv-list"></div>
+          <button type="button" class="btn-navy tv-addbtn" id="tvAddBtn" aria-expanded="false" onclick="toggleTvComposer()"><span data-i18n="svc_add">+ Aggiungi servizio</span></button>
+
+          <!-- modulo: nascosto finché non si tocca "+ Aggiungi servizio" -->
+          <div id="tvComposerBox" style="display:none">
+          <div class="hm-hero tv-formttl" id="travHero">Dove sarai e <span class="hm-g">quando</span></div>
+          <div class="tv-card">
+            <div class="field"><div class="k" data-i18n="av_location">Località</div><select id="tvLoc" class="fieldin"></select></div>
+            <div class="field tv-datefield" id="tvPeriodField" onclick="toggleTvCal()">
+              <div class="k" data-i18n="tv_dates">Date</div>
+              <div class="tv-daterow">
+                <span id="tvPeriodVal" class="tv-dateval tv-dateval-empty" data-i18n="tv_period_ph">Scegli partenza e rientro</span>
+                <svg class="tv-calico" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3.3v3.4M16 3.3v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <div class="tv-calwrap" id="tvCalBox" style="display:none">
+              <div class="calbox" style="margin-bottom:0">
+                <div class="calhead">
+                  <span class="calnav" onclick="tvCalShift(-1)" aria-label="Mese precedente">‹</span>
+                  <span id="tvCalTitle">—</span>
+                  <span class="calnav" onclick="tvCalShift(1)" aria-label="Mese successivo">›</span>
+                </div>
+                <div class="calgrid" id="tvCalGrid"></div>
+                <div class="calfoot" id="tvCalFoot"></div>
+              </div>
+            </div>
+            <div class="field"><div class="k" data-i18n="s_service_type">Tipo di servizio</div><select id="tvSvc" class="fieldin"></select></div>
+            <div class="row2 tv-pricerow">
+              <div class="field"><div class="k" data-i18n="tv_price_total">Prezzo totale</div>
+                <div class="tv-price"><input id="tvPrice" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div>
+              </div>
+              <div class="field"><div class="k"><span data-i18n="tv_price_day">Al giorno</span> <span class="tv-opt" data-i18n="tv_opt">(facoltativo)</span></div>
+                <div class="tv-price"><input id="tvPriceDay" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div>
+              </div>
+            </div>
+
+            <div class="tv-sublabel" data-i18n="av_mode">Modalità offerte</div>
+            <div class="seg" id="tvModeSeg">
+              <button type="button" data-val="fixed" onclick="pickSeg(this)" data-i18n="sm_fixed">📍 Luogo fisso</button>
+              <button type="button" data-val="roaming" onclick="pickSeg(this)" data-i18n="sm_roaming">🚶 Itinerante</button>
+              <button type="button" class="on" data-val="both" onclick="pickSeg(this)" data-i18n="sm_both">Entrambi</button>
+            </div>
+
+            <div class="tv-offer">
+              <div class="tv-offrow">
+                <span class="tv-offttl">✨ <span data-i18n="tv_offer">Offerta speciale</span></span>
+                <input type="checkbox" id="tvOfferOn" class="tv-switch" onchange="toggleOffer()" aria-label="Attiva offerta speciale">
+              </div>
+              <div id="tvOfferBody" class="tv-offbody" style="display:none">
+                <div class="row2">
+                  <div class="field"><div class="k" data-i18n="tv_offer_price">Prezzo scontato</div><div class="tv-price"><input id="tvOfferPrice" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div></div>
+                  <div class="field"><div class="k" data-i18n="tv_offer_dur">Durata offerta</div><select id="tvOfferDur" class="fieldin"></select></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tvWarn" class="tv-warn"></div>
+          <button type="button" class="btn-navy tv-save" onclick="addTravAnnouncement()"><span data-i18n="tv_save">Salva</span></button>
+          </div><!-- /tvComposerBox -->
+        </div>
+
         <div class="ph-tiles">
           <div class="ph-tile tap" onclick="openMyReviews()">
             <div class="pt-star">★</div>
@@ -1516,90 +1612,8 @@
     <!-- ============ ACCOUNT (profilo utente) ============ -->
     <div class="view" id="account">
       <div class="scroll pad" style="padding-top:0">
-        <!-- ===== PROFILO FOTOGRAFO: compositore di un annuncio di servizio (stile home) ===== -->
-        <div id="travComposer" class="ph-only">
-          <div class="hm-apphdr">
-            <div class="hm-me" style="cursor:default">
-              <div class="hm-avatar myAvatar"><span class="ini">?</span></div>
-              <div style="min-width:0">
-                <div class="hm-hi" id="tvHi" data-i18n="home_hi">Buongiorno</div>
-                <div class="hm-nm"><span class="acctName">Ospite</span>
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M5 11c2-4 5-5 8-3M3 15c3-5 7-6 11-3" stroke="#CF9A48" stroke-width="2" stroke-linecap="round"/></svg>
-                </div>
-              </div>
-            </div>
-            <div class="roleline">
-              <span class="rolelbl">Viaggiatore</span>
-              <button type="button" class="rtoggle" role="switch" aria-checked="false" aria-label="Cambia ruolo: viaggiatore o fotografo" onclick="toggleRole()">
-                <span class="tr-ic tr-left" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="#20406A" stroke-width="1.7"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2" stroke="#20406A" stroke-width="1.7" stroke-linecap="round"/></svg></span>
-                <span class="tr-ic tr-right" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.4-2h7.2L17 8h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z" stroke="#20406A" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3" stroke="#20406A" stroke-width="1.6"/></svg></span>
-                <span class="knob" aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
-
-          <div class="hm-hero" id="travHero">Dove sarai e <span class="hm-g">quando</span></div>
-
-          <div class="tv-card">
-            <div class="field"><div class="k" data-i18n="av_location">Località</div><select id="tvLoc" class="fieldin"></select></div>
-            <div class="field tv-datefield" id="tvPeriodField" onclick="toggleTvCal()">
-              <div class="k" data-i18n="tv_dates">Date</div>
-              <div class="tv-daterow">
-                <span id="tvPeriodVal" class="tv-dateval tv-dateval-empty" data-i18n="tv_period_ph">Scegli partenza e rientro</span>
-                <svg class="tv-calico" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3.3v3.4M16 3.3v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-              </div>
-            </div>
-            <div class="tv-calwrap" id="tvCalBox" style="display:none">
-              <div class="calbox" style="margin-bottom:0">
-                <div class="calhead">
-                  <span class="calnav" onclick="tvCalShift(-1)" aria-label="Mese precedente">‹</span>
-                  <span id="tvCalTitle">—</span>
-                  <span class="calnav" onclick="tvCalShift(1)" aria-label="Mese successivo">›</span>
-                </div>
-                <div class="calgrid" id="tvCalGrid"></div>
-                <div class="calfoot" id="tvCalFoot"></div>
-              </div>
-            </div>
-            <div class="field"><div class="k" data-i18n="s_service_type">Tipo di servizio</div><select id="tvSvc" class="fieldin"></select></div>
-            <div class="row2 tv-pricerow">
-              <div class="field"><div class="k" data-i18n="tv_price_total">Prezzo totale</div>
-                <div class="tv-price"><input id="tvPrice" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div>
-              </div>
-              <div class="field"><div class="k"><span data-i18n="tv_price_day">Al giorno</span> <span class="tv-opt" data-i18n="tv_opt">(facoltativo)</span></div>
-                <div class="tv-price"><input id="tvPriceDay" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div>
-              </div>
-            </div>
-
-            <div class="tv-sublabel" data-i18n="av_mode">Modalità offerte</div>
-            <div class="seg" id="tvModeSeg">
-              <button type="button" data-val="fixed" onclick="pickSeg(this)" data-i18n="sm_fixed">📍 Luogo fisso</button>
-              <button type="button" data-val="roaming" onclick="pickSeg(this)" data-i18n="sm_roaming">🚶 Itinerante</button>
-              <button type="button" class="on" data-val="both" onclick="pickSeg(this)" data-i18n="sm_both">Entrambi</button>
-            </div>
-
-            <div class="tv-offer">
-              <div class="tv-offrow">
-                <span class="tv-offttl">✨ <span data-i18n="tv_offer">Offerta speciale</span></span>
-                <input type="checkbox" id="tvOfferOn" class="tv-switch" onchange="toggleOffer()" aria-label="Attiva offerta speciale">
-              </div>
-              <div id="tvOfferBody" class="tv-offbody" style="display:none">
-                <div class="row2">
-                  <div class="field"><div class="k" data-i18n="tv_offer_price">Prezzo scontato</div><div class="tv-price"><input id="tvOfferPrice" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div></div>
-                  <div class="field"><div class="k" data-i18n="tv_offer_dur">Durata offerta</div><select id="tvOfferDur" class="fieldin"></select></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="tvWarn" class="tv-warn"></div>
-          <button type="button" class="btn-navy" onclick="addTravAnnouncement()"><span data-i18n="svc_add">+ Aggiungi servizio</span></button>
-          <div id="tvAdded" class="tv-added" data-i18n="tv_add_done">✓ Annuncio aggiunto</div>
-          <div id="tvList" class="tv-list"></div>
-          <div style="height:12px"></div>
-        </div>
-
-        <!-- ===== PROFILO VIAGGIATORE: layout classico (banner, bio, statistiche, lista) ===== -->
-        <div id="stdProfile" class="trav-only">
+        <!-- ===== PROFILO (viaggiatore e fotografo): stessa testata; .trav-only / .ph-only = parti di un solo ruolo ===== -->
+        <div id="stdProfile">
         <div class="pbanner" id="pBanner">
           <span class="back" onclick="goBack()" style="position:absolute;top:8px;left:8px;color:#fff;font-size:26px;text-shadow:0 1px 4px rgba(0,0,0,.5);z-index:2;cursor:pointer">‹</span>
           <span class="banner-edit" onclick="pickBanner()" data-i18n="acc_banner_edit">📷 Cambia banner</span>
@@ -1615,7 +1629,7 @@
               <span class="knob" id="roleKnob" aria-hidden="true"></span>
             </button>
           </div>
-          <div class="pavatar myAvatar" onclick="if(this.closest('#account').classList.contains('editing'))openPhotoSheet()"><span class="ini">MR</span><span class="cambadge" onclick="event.stopPropagation();openPhotoSheet()">📷</span></div>
+          <div class="pavatar myAvatar" onclick="if(this.closest('#account').matches('.editing,.as-ph'))openPhotoSheet()"><span class="ini">MR</span><span class="cambadge" onclick="event.stopPropagation();openPhotoSheet()">📷</span></div>
           <input id="camInput" type="file" accept="image/*" capture="environment" onchange="uploadPhoto(this)" style="display:none">
           <input id="galInput" type="file" accept="image/*" onchange="uploadPhoto(this)" style="display:none">
           <span class="pedit-link" id="pEditLink" onclick="toggleEditProfile()"><span data-i18n="acc_edit">Modifica profilo</span></span>
@@ -1628,18 +1642,38 @@
           </div>
           <div class="muted acctEmail" style="margin-top:3px">ltravagliati@libero.it</div>
         </div>
-        <div class="pbio">
+        <div class="pbio trav-only">
           <textarea id="travBio" readonly rows="2" oninput="saveProfile()" data-i18n-ph="acc_bio_ph" placeholder="Bio…"></textarea>
           <span class="pen" onclick="editBio()">✏️</span>
         </div>
-        <div class="pm-stats" id="pmStats">
+        <div class="pm-stats trav-only" id="pmStats">
           <div class="pm-stat"><b id="pmFav">0</b><small data-i18n="fav_title">Preferiti</small></div>
           <div class="pm-stat"><b id="pmSaved">0</b><small data-i18n="acc_saved">Salvati</small></div>
           <div class="pm-stat"><b id="pmTrips">0</b><small data-i18n="acc_trips">Viaggi</small></div>
         </div>
         <span id="pCountries" style="display:none">0</span><span id="pDone" style="display:none">0</span>
-        <!-- Blocco spostato qui dall'Agenda il 2026-07-23: si vede SOLO col ruolo fotografo (#account è condiviso). -->
-        <div id="phProfileBlock" style="display:none;margin-top:6px">
+        <!-- ===== RIQUADRI DEL FOTOGRAFO: sempre modificabili, si salvano da soli ===== -->
+        <div class="ph-only pr-cards">
+          <div class="pr-card">
+            <div class="pr-h"><span class="pic">✍️</span><h3 data-i18n="pr_bio">La tua bio</h3><span class="pr-saved" id="prBioOk" data-i18n="set_saved">Salvato ✓</span></div>
+            <textarea id="bioInput" class="pr-in" rows="4" oninput="prSave('prBioOk')" data-i18n-ph="d_describe_ph" placeholder="Racconta chi sei e come lavori…"></textarea>
+          </div>
+          <div class="pr-card">
+            <div class="pr-h"><span class="pic">📷</span><h3 data-i18n="equip_title">Attrezzatura</h3><span class="pr-saved" id="prEquipOk" data-i18n="set_saved">Salvato ✓</span></div>
+            <div id="equipChips"></div>
+            <form class="pr-add" onsubmit="addEquip();return false">
+              <input id="equipIn" class="pr-in" maxlength="60" autocomplete="off" data-i18n-ph="pr_equip_ph" placeholder="Es. Sony A7 IV">
+              <button type="submit" class="pr-addbtn" data-i18n="pr_add">Aggiungi</button>
+            </form>
+          </div>
+          <div class="pr-card">
+            <div class="pr-h"><span class="pic">🎯</span><h3 data-i18n="spec_title">Specializzazioni</h3><span class="pr-saved" id="prSpecOk" data-i18n="set_saved">Salvato ✓</span></div>
+            <p class="pr-hint" data-i18n="pr_spec_hint">Tocca quelle che offri</p>
+            <div id="specChips"></div>
+          </div>
+        </div>
+        <!-- Vecchi campi disponibilità/servizi: NASCOSTI, sostituiti da "I miei servizi" in Home. Restano nel DOM perché collectProfile li legge: toglierli azzererebbe i dati salvati. -->
+        <div id="phProfileBlock" style="display:none">
           <div class="divider"></div>
           <h3 style="color:var(--accent-d);font-size:14px;margin-bottom:8px" data-i18n="av_where_when">Dove sarai e quando</h3>
           <div class="field"><div class="k" data-i18n="av_location">Località</div><select id="avLoc" class="fieldin" onchange="onLocChange()"></select></div>
@@ -1664,16 +1698,10 @@
           <div id="svcList"></div>
           <button class="btn ghost sm" style="margin-bottom:16px" onclick="addService()" data-i18n="svc_add">+ Aggiungi servizio</button>
 
-          <h3 style="color:var(--accent-d);font-size:14px;margin:16px 0 8px" data-i18n="equip_title">Attrezzatura</h3>
-          <div id="equipChips"></div>
-
-          <h3 style="color:var(--accent-d);font-size:14px;margin:16px 0 8px" data-i18n="spec_title">Specializzazioni</h3>
-          <div id="specChips"></div>
-          <div class="divider"></div>
         </div>
         <div class="pm-list">
-          <div class="prow" onclick="show('favorites')"><span class="pic">❤️</span><span class="plabel" data-i18n="fav_title">Preferiti</span><span class="chev">›</span></div>
-          <div class="prow" onclick="show('saved')"><span class="pic">🔖</span><span class="plabel" data-i18n="acc_saved">Salvati</span><span class="chev">›</span></div>
+          <div class="prow trav-only" onclick="show('favorites')"><span class="pic">❤️</span><span class="plabel" data-i18n="fav_title">Preferiti</span><span class="chev">›</span></div>
+          <div class="prow trav-only" onclick="show('saved')"><span class="pic">🔖</span><span class="plabel" data-i18n="acc_saved">Salvati</span><span class="chev">›</span></div>
           <div class="prow" onclick="show('settings')"><span class="pic">⚙️</span><span class="plabel" data-i18n="acc_settings">Impostazioni</span><span class="chev">›</span></div>
           <div class="prow" onclick="logout()"><span class="pic">🚪</span><span class="plabel" data-i18n="acc_logout">Esci</span></div>
         </div>
@@ -2398,23 +2426,30 @@
     var box=document.getElementById(boxId); if(!box) return;
     box.innerHTML=all.map(function(n){
       var on=sel.indexOf(n)>=0;
-      return '<span class="chip" style="cursor:pointer'+(on?';background:var(--accent);color:#0b2a1a;font-weight:700':'')+'" onclick="'+fn+'(\''+n+'\')">'+(on?'✓ ':'')+n+'</span>';
+      return '<span class="chip" style="cursor:pointer'+(on?';background:var(--accent);color:#fff;font-weight:700':'')+'" onclick="'+fn+'(\''+n+'\')">'+(on?'✓ ':'')+n+'</span>';
     }).join('');
   }
   function renderLangChips(){ renderPickChips('langChips', LANGS, profLangs, 'toggleLangSel'); }
   function renderSpecChips(){ renderPickChips('specChips', SPECS, profSpecs, 'toggleSpecSel'); }
   function toggleLangSel(n){ var i=profLangs.indexOf(n); if(i>=0){ profLangs.splice(i,1); } else { profLangs.push(n); } renderLangChips(); saveProfile(); }
-  function toggleSpecSel(n){ var i=profSpecs.indexOf(n); if(i>=0){ profSpecs.splice(i,1); } else { profSpecs.push(n); } renderSpecChips(); saveProfile(); }
+  function toggleSpecSel(n){ var i=profSpecs.indexOf(n); if(i>=0){ profSpecs.splice(i,1); } else { profSpecs.push(n); } renderSpecChips(); prSave('prSpecOk'); }
   function renderEquipChips(){
     var box=document.getElementById('equipChips'); if(!box) return;
-    box.innerHTML=profEquip.map(function(n,i){ return '<span class="chip" style="cursor:pointer" onclick="delEquip('+i+')">'+escHtml(n)+' ✕</span>'; }).join('')
-      +'<span class="chip add" style="cursor:pointer" onclick="addEquip()">'+I18N[curLang].add_chip+'</span>';
+    box.innerHTML=profEquip.map(function(n,i){ return '<span class="chip">'+escHtml(n)+'<button type="button" class="pr-x" onclick="delEquip('+i+')" aria-label="Elimina '+escHtml(n)+'">×</button></span>'; }).join('');
   }
   function addEquip(){
-    var v=prompt(I18N[curLang].equip_prompt);
-    if(v && v.trim()){ profEquip.push(v.trim()); renderEquipChips(); saveProfile(); }
+    var el=document.getElementById('equipIn'), v=el?el.value.trim():''; if(!v){ if(el) el.focus(); return; }
+    if(!profEquip.some(function(n){ return n.toLowerCase()===v.toLowerCase(); })) profEquip.push(v);
+    el.value=''; renderEquipChips(); prSave('prEquipOk');
   }
-  function delEquip(i){ profEquip.splice(i,1); renderEquipChips(); saveProfile(); }
+  function delEquip(i){ profEquip.splice(i,1); renderEquipChips(); prSave('prEquipOk'); }
+  /* riquadri del profilo fotografo: salva e, solo se il salvataggio è riuscito, mostra "Salvato ✓" */
+  var prSaveT={};
+  function prSave(tagId){
+    var ok=saveProfile(), t=document.getElementById(tagId); if(!t) return;
+    clearTimeout(prSaveT[tagId]); t.classList.toggle('show', ok);
+    if(ok) prSaveT[tagId]=setTimeout(function(){ t.classList.remove('show'); }, 1800);
+  }
   function collectProfile(){
     var g=function(id){ var e=document.getElementById(id); return e?e.value:''; };
     /* il campo "Descriviti" non è più nel DOM: senza questo la bio salvata verrebbe azzerata ad ogni salvataggio */
@@ -2437,14 +2472,15 @@
     return p;
   }
   function saveProfile(){
-    if(restoringProfile) return;
-    if(!String(accountEmail||'').trim()) return;
+    if(restoringProfile) return false;
+    if(!String(accountEmail||'').trim()) return false;
     var p=collectProfile();
     /* fallback anti-quota graduale: si toglie prima il portfolio, poi il banner, e solo per ultima la foto profilo */
-    try{ localStorage.setItem(profKey(), JSON.stringify(p)); return; }catch(e){}
-    try{ p.works=[]; localStorage.setItem(profKey(), JSON.stringify(p)); return; }catch(e){}
-    try{ p.banner=''; localStorage.setItem(profKey(), JSON.stringify(p)); return; }catch(e){}
-    try{ p.photo=''; localStorage.setItem(profKey(), JSON.stringify(p)); }catch(e){}
+    try{ localStorage.setItem(profKey(), JSON.stringify(p)); return true; }catch(e){}
+    try{ p.works=[]; localStorage.setItem(profKey(), JSON.stringify(p)); return true; }catch(e){}
+    try{ p.banner=''; localStorage.setItem(profKey(), JSON.stringify(p)); return true; }catch(e){}
+    try{ p.photo=''; localStorage.setItem(profKey(), JSON.stringify(p)); return true; }catch(e){}
+    return false;
   }
   function loadProfile(){ try{ var r=localStorage.getItem(profKey()); return r?JSON.parse(r):null; }catch(e){ return null; } }
   /* cancella il profilo di QUESTA email (usato solo da "Cancella account") */
@@ -2634,16 +2670,30 @@
   }
   function addWork(input){
     var f=input.files&&input.files[0]; if(!f) return;
-    var r=new FileReader();
-    r.onload=function(ev){
-      var lab=input.parentNode, grid=lab.parentNode;
+    var lab=input.parentNode, grid=lab.parentNode;
+    /* foto RIDIMENSIONATA come il banner: a piena risoluzione riempirebbe la memoria e il salvataggio butterebbe via il portfolio */
+    shrinkImage(f,900,900,function(data){
       var cell=document.createElement('div');
       cell.className='g';
-      cell.style.cssText='height:70px;border-radius:8px;background-image:url('+ev.target.result+');background-size:cover;background-position:center';
+      cell.style.cssText='height:70px;border-radius:8px;background-image:url('+data+');background-size:cover;background-position:center';
       grid.insertBefore(cell, lab);
       saveProfile();
+    });
+    input.value='';
+  }
+  function shrinkImage(file,maxW,maxH,cb){
+    var r=new FileReader();
+    r.onload=function(ev){
+      var img=new Image();
+      img.onload=function(){
+        var sc=Math.min(1, maxW/img.width, maxH/img.height), cv=document.createElement('canvas');
+        cv.width=Math.max(1,Math.round(img.width*sc)); cv.height=Math.max(1,Math.round(img.height*sc));
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        cb(cv.toDataURL('image/jpeg',0.8));
+      };
+      img.src=ev.target.result;
     };
-    r.readAsDataURL(f); input.value='';
+    r.readAsDataURL(file);
   }
   function pick(el){
     el.parentNode.querySelectorAll('.d').forEach(function(d){ if(d.classList.contains('on')) d.classList.replace('on','avail'); });
@@ -3024,7 +3074,6 @@
     var hg=document.getElementById('homeGreet');
     if(hg){ hg.innerHTML='<span>'+escHtml(hello)+'</span> '+greetIconSvg(info.icon); }
     var hh=document.getElementById('homeHi'); if(hh){ hh.textContent=d[info.key]||hh.textContent; }
-    var tv=document.getElementById('tvHi'); if(tv){ tv.textContent=d[info.key]||tv.textContent; }
     renderPhHome();
   }
   /* ---- Home fotografo: saluto per fascia oraria + prossimo appuntamento ---- */
@@ -3458,6 +3507,16 @@
   function tvSegVal(){ var on=document.querySelector('#tvModeSeg .on'); return on?on.getAttribute('data-val'):'both'; }
   function tvModeLabel(v){ var b=document.querySelector('#tvModeSeg [data-val="'+v+'"]'); return b?b.textContent.trim():''; }
   function tvVal(id){ var e=document.getElementById(id); return e?(e.value||'').trim():''; }
+  function toggleTvComposer(open){
+    var box=document.getElementById('tvComposerBox'); if(!box) return;
+    var cur=(box.style.display!=='none');
+    var want=(typeof open==='boolean')?open:!cur;
+    box.style.display=want?'':'none';
+    var btn=document.getElementById('tvAddBtn'); if(btn) btn.setAttribute('aria-expanded', want?'true':'false');
+    if(!want){ var w=document.getElementById('tvWarn'); if(w) w.classList.remove('show'); }
+    clearTimeout(window._tvOpenT);
+    if(want){ try{ window._tvOpenT=setTimeout(function(){ (btn||box).scrollIntoView({behavior:'smooth',block:'start'}); }, 40); }catch(e){} }
+  }
   function addTravAnnouncement(){
     var hm=hmDict(), d=I18N[curLang]||I18N.it||{};
     var loc=tvVal('tvLoc'), svc=tvVal('tvSvc'), price=tvVal('tvPrice');
@@ -3477,7 +3536,9 @@
       loc:loc, from:tvRangeStart, to:tvRangeEnd, svc:svc, price:price, priceDay:tvVal('tvPriceDay'), mode:tvSegVal(),
       offer: offOn ? { price:tvVal('tvOfferPrice'), dur:tvVal('tvOfferDur') } : null
     });
-    tvSaveAnns(); renderTvList(); tvResetComposer();
+    tvSaveAnns(); renderTvList(); tvResetComposer(); toggleTvComposer(false);
+    /* porto in vista il riquadro appena creato, che è il primo della lista */
+    var sec=document.getElementById('tvSec'); if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
     var m=document.getElementById('tvAdded');
     if(m){ m.classList.add('show'); clearTimeout(window._tvAddedT); window._tvAddedT=setTimeout(function(){ m.classList.remove('show'); }, 2200); }
   }
@@ -3511,8 +3572,8 @@
   }
   function renderTvList(){
     var el=document.getElementById('tvList'); if(!el) return; var hm=hmDict();
-    if(!tvAnnouncements.length){ el.innerHTML=''; return; }
-    el.innerHTML='<div class="tv-lh">'+escHtml(hm.tv_services_title||'I miei servizi')+'</div>'+tvAnnouncements.map(tvSumCardHtml).join('');
+    if(!tvAnnouncements.length){ el.innerHTML='<div class="tv-empty">'+escHtml(hm.tv_no_services||'Non hai ancora creato servizi.')+'</div>'; return; }
+    el.innerHTML=tvAnnouncements.map(tvSumCardHtml).join('');
   }
   function delTvAnnouncement(i){ tvAnnouncements.splice(i,1); tvSaveAnns(); renderTvList(); }
   function logout(){
@@ -3587,9 +3648,7 @@
       var k=t.querySelector('.knob'); if(k) k.innerHTML=ph?ICON_CAM:ICON_SUIT;
     });
     document.querySelectorAll('.rolelbl').forEach(function(l){ l.textContent=ph?(d.role_photographer||'Fotografo'):(d.role_traveler||'Viaggiatore'); });
-    /* #account è condiviso: il blocco disponibilità/servizi/attrezzatura si vede solo al fotografo */
-    var b=document.getElementById('phProfileBlock'); if(b) b.style.display=ph?'':'none';
-    /* profilo condiviso: fotografo = compositore annuncio, viaggiatore = layout classico; barra giusta per ruolo */
+    /* profilo condiviso: .as-ph mostra i riquadri e la barra del fotografo, altrimenti quelli del viaggiatore */
     var acc=document.getElementById('account'); if(acc) acc.classList.toggle('as-ph', ph);
   }
 
@@ -3606,13 +3665,13 @@
   /* ---- i18n ---- */
   /* stringhe nuove della Home/Profilo (stile anteprima), tradotte a parte: il dizionario principale resta invariato */
   var HM_I18N={
-    it:{home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da',ph_hero:'Chi fotograferai oggi?',ph_upcoming:'Prossimi appuntamenti',tv_hero:'Dove sarai e quando',tv_price:'Prezzo',tv_svc_ph:'Scegli un servizio',tv_offer:'Offerta speciale',tv_offer_price:'Prezzo scontato',tv_offer_dur:'Durata offerta',tv_dur1:'24 ore',tv_dur2:'48 ore',tv_dur3:'3 giorni',tv_dur4:'1 settimana',tv_add_done:'✓ Annuncio aggiunto',tv_dates:'Date',tv_period_ph:'Scegli partenza e rientro',tv_price_total:'Prezzo totale',tv_price_day:'Al giorno',tv_opt:'(facoltativo)',tv_services_title:'I miei servizi',tv_fill:'Compila prima:',tv_total_s:'totale',tv_day_s:'/giorno'},
-    en:{home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From',ph_hero:'Who will you shoot today?',ph_upcoming:'Upcoming shoots',tv_hero:'Where will you be & when',tv_price:'Price',tv_svc_ph:'Choose a service',tv_offer:'Special offer',tv_offer_price:'Discounted price',tv_offer_dur:'Offer duration',tv_dur1:'24 hours',tv_dur2:'48 hours',tv_dur3:'3 days',tv_dur4:'1 week',tv_add_done:'✓ Listing added',tv_dates:'Dates',tv_period_ph:'Pick start and end',tv_price_total:'Total price',tv_price_day:'Per day',tv_opt:'(optional)',tv_services_title:'My services',tv_fill:'Fill in first:',tv_total_s:'total',tv_day_s:'/day'},
-    es:{home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde',ph_hero:'¿A quién fotografiarás hoy?',ph_upcoming:'Próximas sesiones',tv_hero:'Dónde estarás y cuándo',tv_price:'Precio',tv_svc_ph:'Elige un servicio',tv_offer:'Oferta especial',tv_offer_price:'Precio con descuento',tv_offer_dur:'Duración de la oferta',tv_dur1:'24 horas',tv_dur2:'48 horas',tv_dur3:'3 días',tv_dur4:'1 semana',tv_add_done:'✓ Anuncio añadido',tv_dates:'Fechas',tv_period_ph:'Elige inicio y fin',tv_price_total:'Precio total',tv_price_day:'Por día',tv_opt:'(opcional)',tv_services_title:'Mis servicios',tv_fill:'Completa antes:',tv_total_s:'total',tv_day_s:'/día'},
-    fr:{home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès',ph_hero:"Qui photographies-tu aujourd'hui ?",ph_upcoming:'Prochaines séances',tv_hero:'Où seras-tu et quand',tv_price:'Prix',tv_svc_ph:'Choisis un service',tv_offer:'Offre spéciale',tv_offer_price:'Prix réduit',tv_offer_dur:"Durée de l'offre",tv_dur1:'24 heures',tv_dur2:'48 heures',tv_dur3:'3 jours',tv_dur4:'1 semaine',tv_add_done:'✓ Annonce ajoutée',tv_dates:'Dates',tv_period_ph:'Choisis début et fin',tv_price_total:'Prix total',tv_price_day:'Par jour',tv_opt:'(facultatif)',tv_services_title:'Mes services',tv_fill:'Complète d’abord :',tv_total_s:'total',tv_day_s:'/jour'},
-    de:{home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab',ph_hero:'Wen fotografierst du heute?',ph_upcoming:'Nächste Termine',tv_hero:'Wo bist du und wann',tv_price:'Preis',tv_svc_ph:'Service wählen',tv_offer:'Sonderangebot',tv_offer_price:'Reduzierter Preis',tv_offer_dur:'Angebotsdauer',tv_dur1:'24 Stunden',tv_dur2:'48 Stunden',tv_dur3:'3 Tage',tv_dur4:'1 Woche',tv_add_done:'✓ Anzeige hinzugefügt',tv_dates:'Daten',tv_period_ph:'Start und Ende wählen',tv_price_total:'Gesamtpreis',tv_price_day:'Pro Tag',tv_opt:'(optional)',tv_services_title:'Meine Services',tv_fill:'Zuerst ausfüllen:',tv_total_s:'gesamt',tv_day_s:'/Tag'},
-    zh:{home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至',ph_hero:'今天拍谁？',ph_upcoming:'即将到来的拍摄',tv_hero:'你将在何时何地',tv_price:'价格',tv_svc_ph:'选择服务',tv_offer:'特别优惠',tv_offer_price:'折扣价',tv_offer_dur:'优惠时长',tv_dur1:'24小时',tv_dur2:'48小时',tv_dur3:'3天',tv_dur4:'1周',tv_add_done:'✓ 已添加',tv_dates:'日期',tv_period_ph:'选择开始和结束',tv_price_total:'总价',tv_price_day:'每天',tv_opt:'(可选)',tv_services_title:'我的服务',tv_fill:'请先填写：',tv_total_s:'总计',tv_day_s:'/天'},
-    ja:{home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約',ph_hero:'今日は誰を撮る？',ph_upcoming:'今後の撮影',tv_hero:'いつどこにいる？',tv_price:'価格',tv_svc_ph:'サービスを選ぶ',tv_offer:'特別オファー',tv_offer_price:'割引価格',tv_offer_dur:'オファー期間',tv_dur1:'24時間',tv_dur2:'48時間',tv_dur3:'3日間',tv_dur4:'1週間',tv_add_done:'✓ 追加しました',tv_dates:'日付',tv_period_ph:'開始と終了を選択',tv_price_total:'合計料金',tv_price_day:'1日あたり',tv_opt:'(任意)',tv_services_title:'マイサービス',tv_fill:'先に入力：',tv_total_s:'合計',tv_day_s:'/日'}
+    it:{home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da',ph_hero:'Chi fotograferai oggi?',ph_upcoming:'Prossimi appuntamenti',tv_hero:'Dove sarai e quando',tv_price:'Prezzo',tv_svc_ph:'Scegli un servizio',tv_offer:'Offerta speciale',tv_offer_price:'Prezzo scontato',tv_offer_dur:'Durata offerta',tv_dur1:'24 ore',tv_dur2:'48 ore',tv_dur3:'3 giorni',tv_dur4:'1 settimana',tv_add_done:'✓ Annuncio aggiunto',tv_dates:'Date',tv_period_ph:'Scegli partenza e rientro',tv_price_total:'Prezzo totale',tv_price_day:'Al giorno',tv_opt:'(facoltativo)',tv_services_title:'I miei servizi',tv_fill:'Compila prima:',tv_total_s:'totale',tv_day_s:'/giorno',tv_save:'Salva',tv_no_services:'Non hai ancora creato servizi.',pr_bio:'La tua bio',pr_equip_ph:'Es. Sony A7 IV',pr_add:'Aggiungi',pr_spec_hint:'Tocca quelle che offri'},
+    en:{home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From',ph_hero:'Who will you shoot today?',ph_upcoming:'Upcoming shoots',tv_hero:'Where will you be & when',tv_price:'Price',tv_svc_ph:'Choose a service',tv_offer:'Special offer',tv_offer_price:'Discounted price',tv_offer_dur:'Offer duration',tv_dur1:'24 hours',tv_dur2:'48 hours',tv_dur3:'3 days',tv_dur4:'1 week',tv_add_done:'✓ Listing added',tv_dates:'Dates',tv_period_ph:'Pick start and end',tv_price_total:'Total price',tv_price_day:'Per day',tv_opt:'(optional)',tv_services_title:'My services',tv_fill:'Fill in first:',tv_total_s:'total',tv_day_s:'/day',tv_save:'Save',tv_no_services:"You haven't created any services yet.",pr_bio:'Your bio',pr_equip_ph:'E.g. Sony A7 IV',pr_add:'Add',pr_spec_hint:'Tap the ones you offer'},
+    es:{home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde',ph_hero:'¿A quién fotografiarás hoy?',ph_upcoming:'Próximas sesiones',tv_hero:'Dónde estarás y cuándo',tv_price:'Precio',tv_svc_ph:'Elige un servicio',tv_offer:'Oferta especial',tv_offer_price:'Precio con descuento',tv_offer_dur:'Duración de la oferta',tv_dur1:'24 horas',tv_dur2:'48 horas',tv_dur3:'3 días',tv_dur4:'1 semana',tv_add_done:'✓ Anuncio añadido',tv_dates:'Fechas',tv_period_ph:'Elige inicio y fin',tv_price_total:'Precio total',tv_price_day:'Por día',tv_opt:'(opcional)',tv_services_title:'Mis servicios',tv_fill:'Completa antes:',tv_total_s:'total',tv_day_s:'/día',tv_save:'Guardar',tv_no_services:'Aún no has creado servicios.',pr_bio:'Tu bio',pr_equip_ph:'Ej. Sony A7 IV',pr_add:'Añadir',pr_spec_hint:'Toca las que ofreces'},
+    fr:{home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès',ph_hero:"Qui photographies-tu aujourd'hui ?",ph_upcoming:'Prochaines séances',tv_hero:'Où seras-tu et quand',tv_price:'Prix',tv_svc_ph:'Choisis un service',tv_offer:'Offre spéciale',tv_offer_price:'Prix réduit',tv_offer_dur:"Durée de l'offre",tv_dur1:'24 heures',tv_dur2:'48 heures',tv_dur3:'3 jours',tv_dur4:'1 semaine',tv_add_done:'✓ Annonce ajoutée',tv_dates:'Dates',tv_period_ph:'Choisis début et fin',tv_price_total:'Prix total',tv_price_day:'Par jour',tv_opt:'(facultatif)',tv_services_title:'Mes services',tv_fill:'Complète d’abord :',tv_total_s:'total',tv_day_s:'/jour',tv_save:'Enregistrer',tv_no_services:"Tu n'as pas encore créé de service.",pr_bio:'Ta bio',pr_equip_ph:'Ex. Sony A7 IV',pr_add:'Ajouter',pr_spec_hint:'Touche celles que tu proposes'},
+    de:{home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab',ph_hero:'Wen fotografierst du heute?',ph_upcoming:'Nächste Termine',tv_hero:'Wo bist du und wann',tv_price:'Preis',tv_svc_ph:'Service wählen',tv_offer:'Sonderangebot',tv_offer_price:'Reduzierter Preis',tv_offer_dur:'Angebotsdauer',tv_dur1:'24 Stunden',tv_dur2:'48 Stunden',tv_dur3:'3 Tage',tv_dur4:'1 Woche',tv_add_done:'✓ Anzeige hinzugefügt',tv_dates:'Daten',tv_period_ph:'Start und Ende wählen',tv_price_total:'Gesamtpreis',tv_price_day:'Pro Tag',tv_opt:'(optional)',tv_services_title:'Meine Services',tv_fill:'Zuerst ausfüllen:',tv_total_s:'gesamt',tv_day_s:'/Tag',tv_save:'Speichern',tv_no_services:'Du hast noch keine Services erstellt.',pr_bio:'Deine Bio',pr_equip_ph:'Z. B. Sony A7 IV',pr_add:'Hinzufügen',pr_spec_hint:'Tippe auf das, was du anbietest'},
+    zh:{home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至',ph_hero:'今天拍谁？',ph_upcoming:'即将到来的拍摄',tv_hero:'你将在何时何地',tv_price:'价格',tv_svc_ph:'选择服务',tv_offer:'特别优惠',tv_offer_price:'折扣价',tv_offer_dur:'优惠时长',tv_dur1:'24小时',tv_dur2:'48小时',tv_dur3:'3天',tv_dur4:'1周',tv_add_done:'✓ 已添加',tv_dates:'日期',tv_period_ph:'选择开始和结束',tv_price_total:'总价',tv_price_day:'每天',tv_opt:'(可选)',tv_services_title:'我的服务',tv_fill:'请先填写：',tv_total_s:'总计',tv_day_s:'/天',tv_save:'保存',tv_no_services:'你还没有创建服务。',pr_bio:'你的简介',pr_equip_ph:'例如 Sony A7 IV',pr_add:'添加',pr_spec_hint:'点选你提供的类型'},
+    ja:{home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約',ph_hero:'今日は誰を撮る？',ph_upcoming:'今後の撮影',tv_hero:'いつどこにいる？',tv_price:'価格',tv_svc_ph:'サービスを選ぶ',tv_offer:'特別オファー',tv_offer_price:'割引価格',tv_offer_dur:'オファー期間',tv_dur1:'24時間',tv_dur2:'48時間',tv_dur3:'3日間',tv_dur4:'1週間',tv_add_done:'✓ 追加しました',tv_dates:'日付',tv_period_ph:'開始と終了を選択',tv_price_total:'合計料金',tv_price_day:'1日あたり',tv_opt:'(任意)',tv_services_title:'マイサービス',tv_fill:'先に入力：',tv_total_s:'合計',tv_day_s:'/日',tv_save:'保存',tv_no_services:'まだサービスを作成していません。',pr_bio:'自己紹介',pr_equip_ph:'例：Sony A7 IV',pr_add:'追加',pr_spec_hint:'対応できるものをタップ'}
   };
   function hmDict(){ return HM_I18N[curLang]||HM_I18N.it||{}; }
   function setLang(lang){
