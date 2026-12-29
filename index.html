@@ -575,7 +575,7 @@
     /* App a schermo intero (viewport-fit=cover): riservo lo spazio delle barre di sistema del telefono così il
        contenuto non ci va sotto. In ALTO resta la status bar (orologio/batteria/notifiche); in BASSO la barra di
        navigazione diventa trasparente sul crema e non copre più la barra dell'app. */
-    .view{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+    .view{padding-top:env(safe-area-inset-top);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)}
     .topbar{padding-top:16px}
   }
 
@@ -789,6 +789,37 @@
   .tv-added{display:none;text-align:center;color:#16794a;font-weight:800;font-size:14px;margin-top:12px}
   .tv-added.show{display:block;animation:tvPop .25s ease}
   @keyframes tvPop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  /* campo "Date" tappabile + calendario a intervallo inline nel compositore */
+  .tv-datefield{cursor:pointer}
+  .tv-daterow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+  .tv-dateval{font-size:15px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tv-dateval-empty{color:var(--grey);font-weight:500}
+  .tv-calico{color:var(--accent);flex:none}
+  .tv-calwrap{margin:-4px 0 12px}
+  .tv-card .tv-calwrap .calbox{background:#fff;border:1px solid #E6ECF4}
+  .tv-opt{font-weight:600;color:var(--grey);font-size:10px}
+  /* messaggio "compila prima i campi" */
+  .tv-warn{display:none;background:#FDECEC;color:#B4231F;font-weight:700;font-size:13px;line-height:1.4;border-radius:13px;padding:11px 13px;margin-bottom:11px;border:1px solid #F3C7C5}
+  .tv-warn.show{display:block;animation:tvPop .2s ease}
+  /* lista riquadri riassuntivi del servizio aggiunto (stile card con foto città) */
+  .tv-list{margin-top:4px}
+  .tv-lh{font-size:12px;font-weight:800;color:var(--accent-d);text-transform:uppercase;letter-spacing:.6px;margin:14px 2px 11px}
+  .tv-sum{position:relative;border-radius:20px;overflow:hidden;background:#fff;border:1px solid #E6ECF4;box-shadow:0 18px 34px -24px rgba(23,41,63,.5);margin-bottom:14px}
+  .tv-sph{position:relative;height:120px;background:var(--accent-d);background-size:cover;background-position:center}
+  .tv-sph .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,25,40,.04) 28%,rgba(14,25,40,.82))}
+  .tv-stag{position:absolute;top:10px;left:10px;background:rgba(255,255,255,.95);color:var(--accent-d);font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:5px;max-width:62%}
+  .tv-stag svg{width:14px;height:14px;flex:none}
+  .tv-stag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tv-sdel{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:none;background:rgba(14,25,40,.5);color:#fff;font-size:18px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+  .tv-sdel:active{transform:scale(.9)}
+  .tv-swhen{position:absolute;left:13px;bottom:36px;color:#fff;font-size:12.5px;font-weight:800;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+  .tv-scity{position:absolute;left:13px;bottom:12px;right:13px;color:#fff;font-size:19px;font-weight:800;text-shadow:0 1px 8px rgba(0,0,0,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tv-sbody{padding:12px 14px 13px}
+  .tv-sprice{font-size:17px;font-weight:800;color:var(--accent-d)}
+  .tv-sprice .d{font-size:12.5px;font-weight:700;color:var(--grey)}
+  .tv-smeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+  .tv-pill{font-size:11.5px;font-weight:700;padding:5px 11px;border-radius:999px;background:var(--light);color:var(--accent-d)}
+  .tv-pill.offer{background:linear-gradient(135deg,var(--goldb1),var(--goldb2));color:#3a2906}
 </style>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/11.9.0/firebase-auth-compat.js"></script>
@@ -1342,10 +1373,7 @@
 
         <!-- Vecchia "Richieste in attesa" (reqHead/reqList/reqEmpty) rimossa dalla Home il 2026-07-27: era doppia con la pagina #ph_requests, aperta dal riquadro "nuove richieste". Chiave d_pending ora morta. -->
 
-        <div class="divider"></div>
-        <button class="btn ghost" onclick="show('account')" data-i18n="d_manage">Gestisci profilo e disponibilità</button>
-        <div style="height:10px"></div>
-        <button class="btn ghost" onclick="show('welcome')" data-i18n="d_home_back">↩ Torna alla schermata iniziale</button>
+        <div style="height:6px"></div>
       </div>
       <div class="nav">
         <div class="on"><span class="ic">🏠</span><span data-i18n="nav_home">Home</span></div>
@@ -1514,13 +1542,32 @@
 
           <div class="tv-card">
             <div class="field"><div class="k" data-i18n="av_location">Località</div><select id="tvLoc" class="fieldin"></select></div>
-            <div class="row2">
-              <div class="field"><div class="k" data-i18n="av_from">Dal</div><input id="tvFrom" class="fieldin" type="date"></div>
-              <div class="field"><div class="k" data-i18n="av_to">Al</div><input id="tvTo" class="fieldin" type="date"></div>
+            <div class="field tv-datefield" id="tvPeriodField" onclick="toggleTvCal()">
+              <div class="k" data-i18n="tv_dates">Date</div>
+              <div class="tv-daterow">
+                <span id="tvPeriodVal" class="tv-dateval tv-dateval-empty" data-i18n="tv_period_ph">Scegli partenza e rientro</span>
+                <svg class="tv-calico" width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3.5" y="5" width="17" height="16" rx="2.5" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 9.5h17M8 3.3v3.4M16 3.3v3.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <div class="tv-calwrap" id="tvCalBox" style="display:none">
+              <div class="calbox" style="margin-bottom:0">
+                <div class="calhead">
+                  <span class="calnav" onclick="tvCalShift(-1)" aria-label="Mese precedente">‹</span>
+                  <span id="tvCalTitle">—</span>
+                  <span class="calnav" onclick="tvCalShift(1)" aria-label="Mese successivo">›</span>
+                </div>
+                <div class="calgrid" id="tvCalGrid"></div>
+                <div class="calfoot" id="tvCalFoot"></div>
+              </div>
             </div>
             <div class="field"><div class="k" data-i18n="s_service_type">Tipo di servizio</div><select id="tvSvc" class="fieldin"></select></div>
-            <div class="field"><div class="k" data-i18n="tv_price">Prezzo</div>
-              <div class="tv-price"><input id="tvPrice" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div>
+            <div class="row2 tv-pricerow">
+              <div class="field"><div class="k" data-i18n="tv_price_total">Prezzo totale</div>
+                <div class="tv-price"><input id="tvPrice" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div>
+              </div>
+              <div class="field"><div class="k"><span data-i18n="tv_price_day">Al giorno</span> <span class="tv-opt" data-i18n="tv_opt">(facoltativo)</span></div>
+                <div class="tv-price"><input id="tvPriceDay" class="fieldin" type="number" inputmode="numeric" placeholder="0"><span class="tv-cur">€</span></div>
+              </div>
             </div>
 
             <div class="tv-sublabel" data-i18n="av_mode">Modalità offerte</div>
@@ -1544,8 +1591,10 @@
             </div>
           </div>
 
+          <div id="tvWarn" class="tv-warn"></div>
           <button type="button" class="btn-navy" onclick="addTravAnnouncement()"><span data-i18n="svc_add">+ Aggiungi servizio</span></button>
           <div id="tvAdded" class="tv-added" data-i18n="tv_add_done">✓ Annuncio aggiunto</div>
+          <div id="tvList" class="tv-list"></div>
           <div style="height:12px"></div>
         </div>
 
@@ -3342,17 +3391,130 @@
     sel.innerHTML=['tv_dur1','tv_dur2','tv_dur3','tv_dur4'].map(function(k){ return '<option>'+escHtml(hm[k]||k)+'</option>'; }).join('');
     if(cur) sel.value=cur;
   }
-  function renderTravComposer(){ populateTravLoc(); populateTravSvc(); populateTravDur(); }
+  function renderTravComposer(){
+    populateTravLoc(); populateTravSvc(); populateTravDur();
+    updateTvPeriod(); renderTvList();
+    var box=document.getElementById('tvCalBox'); if(box && box.style.display!=='none') renderTvCal();
+  }
   function toggleOffer(){
     var on=document.getElementById('tvOfferOn'), body=document.getElementById('tvOfferBody');
     if(body) body.style.display=(on&&on.checked)?'':'none';
   }
-  function addTravAnnouncement(){
-    var m=document.getElementById('tvAdded'); if(!m) return;
-    m.classList.add('show');
-    clearTimeout(window._tvAddedT);
-    window._tvAddedT=setTimeout(function(){ m.classList.remove('show'); }, 2200);
+  /* --- calendario a intervallo del compositore (stato separato dalla ricerca) --- */
+  var tvCalY, tvCalM, tvRangeStart=null, tvRangeEnd=null;
+  function tvCalInit(){ var d=new Date(); tvCalY=d.getFullYear(); tvCalM=d.getMonth(); }
+  function toggleTvCal(){
+    var box=document.getElementById('tvCalBox'); if(!box) return;
+    var open=(box.style.display==='none'||!box.style.display);
+    box.style.display=open?'':'none';
+    if(open){
+      if(tvCalY===undefined) tvCalInit();
+      /* se c'è già un periodo scelto, mostro il mese di partenza così la selezione è subito visibile */
+      if(tvRangeStart){ var p=tvRangeStart.split('-'); tvCalY=+p[0]; tvCalM=+p[1]-1; }
+      renderTvCal();
+    }
   }
+  function tvCalShift(n){ if(tvCalY===undefined) tvCalInit(); tvCalM+=n; if(tvCalM<0){ tvCalM=11; tvCalY--; } if(tvCalM>11){ tvCalM=0; tvCalY++; } renderTvCal(); }
+  function tvCalPick(iso){
+    if(!tvRangeStart || (tvRangeStart&&tvRangeEnd)){ tvRangeStart=iso; tvRangeEnd=null; }
+    else if(iso<tvRangeStart){ tvRangeStart=iso; }
+    else if(iso>tvRangeStart){ tvRangeEnd=iso; }
+    else { tvRangeStart=iso; tvRangeEnd=null; }
+    renderTvCal(); updateTvPeriod();
+    if(tvRangeStart&&tvRangeEnd){ clearTimeout(window._tvCalT); window._tvCalT=setTimeout(function(){ var b=document.getElementById('tvCalBox'); if(b) b.style.display='none'; }, 480); }
+  }
+  function renderTvCal(){
+    var grid=document.getElementById('tvCalGrid'); if(!grid) return;
+    if(tvCalY===undefined) tvCalInit();
+    var first=new Date(tvCalY,tvCalM,1);
+    var title=document.getElementById('tvCalTitle'); if(title) title.textContent=first.toLocaleDateString(curLang,{month:'long',year:'numeric'});
+    var html='';
+    for(var w=0;w<7;w++){ var wd=new Date(2024,0,1+w); html+='<div class="cwd">'+wd.toLocaleDateString(curLang,{weekday:'short'})+'</div>'; }
+    var lead=(first.getDay()+6)%7, dim=new Date(tvCalY,tvCalM+1,0).getDate(), tISO=todayISO();
+    for(var b=0;b<lead;b++){ html+='<div class="cday empty"></div>'; }
+    for(var day=1;day<=dim;day++){
+      var iso=tvCalY+'-'+pad2(tvCalM+1)+'-'+pad2(day), cls='cday';
+      if(iso<tISO) cls+=' past';
+      if(tvRangeStart&&tvRangeEnd&&iso>tvRangeStart&&iso<tvRangeEnd) cls+=' inrange';
+      if(iso===tvRangeStart&&tvRangeEnd) cls+=' pick start';
+      else if(iso===tvRangeEnd) cls+=' pick end';
+      else if(iso===tvRangeStart) cls+=' pick solo';
+      html+='<div class="'+cls+'" onclick="tvCalPick(\''+iso+'\')">'+day+'</div>';
+    }
+    grid.innerHTML=html;
+    var foot=document.getElementById('tvCalFoot'), hm=hmDict();
+    if(foot) foot.textContent=(tvRangeStart&&tvRangeEnd)?(fmtDate(tvRangeStart)+' – '+fmtDate(tvRangeEnd)):(hm.tv_period_ph||'Scegli partenza e rientro');
+  }
+  function updateTvPeriod(){
+    var el=document.getElementById('tvPeriodVal'); if(!el) return; var hm=hmDict();
+    if(tvRangeStart&&tvRangeEnd){ el.textContent=fmtDate(tvRangeStart)+' – '+fmtDate(tvRangeEnd); el.classList.remove('tv-dateval-empty'); }
+    else if(tvRangeStart){ el.textContent=fmtDate(tvRangeStart)+' – …'; el.classList.remove('tv-dateval-empty'); }
+    else { el.textContent=hm.tv_period_ph||'Scegli partenza e rientro'; el.classList.add('tv-dateval-empty'); }
+  }
+  /* --- annunci di servizio: aggiunta reale (con validazione) + riquadri riassuntivi + persistenza --- */
+  var tvAnnouncements=[];
+  function tvLoadAnns(){ try{ var s=localStorage.getItem('phollowme_tvann'); tvAnnouncements=s?JSON.parse(s):[]; }catch(e){ tvAnnouncements=[]; } if(!Array.isArray(tvAnnouncements)) tvAnnouncements=[]; }
+  function tvSaveAnns(){ try{ localStorage.setItem('phollowme_tvann', JSON.stringify(tvAnnouncements)); }catch(e){} }
+  function tvSegVal(){ var on=document.querySelector('#tvModeSeg .on'); return on?on.getAttribute('data-val'):'both'; }
+  function tvModeLabel(v){ var b=document.querySelector('#tvModeSeg [data-val="'+v+'"]'); return b?b.textContent.trim():''; }
+  function tvVal(id){ var e=document.getElementById(id); return e?(e.value||'').trim():''; }
+  function addTravAnnouncement(){
+    var hm=hmDict(), d=I18N[curLang]||I18N.it||{};
+    var loc=tvVal('tvLoc'), svc=tvVal('tvSvc'), price=tvVal('tvPrice');
+    var missing=[];
+    if(!loc) missing.push(d.av_location||'Località');
+    if(!(tvRangeStart&&tvRangeEnd)) missing.push(hm.tv_dates||'Date');
+    if(!svc) missing.push(d.s_service_type||'Tipo di servizio');
+    if(!price) missing.push(hm.tv_price_total||'Prezzo');
+    var warn=document.getElementById('tvWarn');
+    if(missing.length){
+      if(warn){ warn.textContent=(hm.tv_fill||'Compila prima:')+' '+missing.join(', '); warn.classList.add('show'); }
+      return;
+    }
+    if(warn) warn.classList.remove('show');
+    var offOn=(document.getElementById('tvOfferOn')||{}).checked;
+    tvAnnouncements.unshift({
+      loc:loc, from:tvRangeStart, to:tvRangeEnd, svc:svc, price:price, priceDay:tvVal('tvPriceDay'), mode:tvSegVal(),
+      offer: offOn ? { price:tvVal('tvOfferPrice'), dur:tvVal('tvOfferDur') } : null
+    });
+    tvSaveAnns(); renderTvList(); tvResetComposer();
+    var m=document.getElementById('tvAdded');
+    if(m){ m.classList.add('show'); clearTimeout(window._tvAddedT); window._tvAddedT=setTimeout(function(){ m.classList.remove('show'); }, 2200); }
+  }
+  function tvResetComposer(){
+    ['tvLoc','tvSvc','tvPrice','tvPriceDay','tvOfferPrice'].forEach(function(id){ var e=document.getElementById(id); if(e) e.value=''; });
+    tvRangeStart=null; tvRangeEnd=null; updateTvPeriod();
+    var off=document.getElementById('tvOfferOn'); if(off){ off.checked=false; toggleOffer(); }
+    Array.prototype.forEach.call(document.querySelectorAll('#tvModeSeg button'), function(b){ b.classList.toggle('on', b.getAttribute('data-val')==='both'); });
+    var box=document.getElementById('tvCalBox'); if(box) box.style.display='none';
+  }
+  function tvSumCardHtml(a,i){
+    var hm=hmDict();
+    var u=(typeof DEST_PHOTO!=='undefined' && DEST_PHOTO[a.loc])||'';
+    var priceHtml='€'+escHtml(a.price)+' <span class="d">'+escHtml(hm.tv_total_s||'totale')+'</span>';
+    if(a.priceDay) priceHtml+=' · €'+escHtml(a.priceDay)+' <span class="d">'+escHtml(hm.tv_day_s||'/giorno')+'</span>';
+    var meta='<span class="tv-pill">'+escHtml(tvModeLabel(a.mode))+'</span>';
+    if(a.offer){ var dur=a.offer.dur?(' · '+escHtml(a.offer.dur)):''; meta+='<span class="tv-pill offer">✨ €'+escHtml(a.offer.price||'0')+dur+'</span>'; }
+    return '<div class="tv-sum">'
+      +'<div class="tv-sph"'+(u?' style="background-image:url(\''+u+'\')"':'')+'>'
+        +'<div class="sh"></div>'
+        +'<span class="tv-stag">'+svcMiniIcon(a.svc)+'<span>'+escHtml(a.svc)+'</span></span>'
+        +'<button type="button" class="tv-sdel" onclick="delTvAnnouncement('+i+')" aria-label="Elimina">×</button>'
+        +'<span class="tv-swhen">📅 '+escHtml(fmtDate(a.from)+' – '+fmtDate(a.to))+'</span>'
+        +'<span class="tv-scity">'+escHtml(a.loc)+'</span>'
+      +'</div>'
+      +'<div class="tv-sbody">'
+        +'<div class="tv-sprice">'+priceHtml+'</div>'
+        +'<div class="tv-smeta">'+meta+'</div>'
+      +'</div>'
+    +'</div>';
+  }
+  function renderTvList(){
+    var el=document.getElementById('tvList'); if(!el) return; var hm=hmDict();
+    if(!tvAnnouncements.length){ el.innerHTML=''; return; }
+    el.innerHTML='<div class="tv-lh">'+escHtml(hm.tv_services_title||'I miei servizi')+'</div>'+tvAnnouncements.map(tvSumCardHtml).join('');
+  }
+  function delTvAnnouncement(i){ tvAnnouncements.splice(i,1); tvSaveAnns(); renderTvList(); }
   function logout(){
     roleChosen=false;
     var w=document.getElementById('emailWrap'); if(w) w.style.display='none';
@@ -3444,13 +3606,13 @@
   /* ---- i18n ---- */
   /* stringhe nuove della Home/Profilo (stile anteprima), tradotte a parte: il dizionario principale resta invariato */
   var HM_I18N={
-    it:{home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da',ph_hero:'Chi fotograferai oggi?',ph_upcoming:'Prossimi appuntamenti',tv_hero:'Dove sarai e quando',tv_price:'Prezzo',tv_svc_ph:'Scegli un servizio',tv_offer:'Offerta speciale',tv_offer_price:'Prezzo scontato',tv_offer_dur:'Durata offerta',tv_dur1:'24 ore',tv_dur2:'48 ore',tv_dur3:'3 giorni',tv_dur4:'1 settimana',tv_add_done:'✓ Annuncio aggiunto'},
-    en:{home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From',ph_hero:'Who will you shoot today?',ph_upcoming:'Upcoming shoots',tv_hero:'Where will you be & when',tv_price:'Price',tv_svc_ph:'Choose a service',tv_offer:'Special offer',tv_offer_price:'Discounted price',tv_offer_dur:'Offer duration',tv_dur1:'24 hours',tv_dur2:'48 hours',tv_dur3:'3 days',tv_dur4:'1 week',tv_add_done:'✓ Listing added'},
-    es:{home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde',ph_hero:'¿A quién fotografiarás hoy?',ph_upcoming:'Próximas sesiones',tv_hero:'Dónde estarás y cuándo',tv_price:'Precio',tv_svc_ph:'Elige un servicio',tv_offer:'Oferta especial',tv_offer_price:'Precio con descuento',tv_offer_dur:'Duración de la oferta',tv_dur1:'24 horas',tv_dur2:'48 horas',tv_dur3:'3 días',tv_dur4:'1 semana',tv_add_done:'✓ Anuncio añadido'},
-    fr:{home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès',ph_hero:"Qui photographies-tu aujourd'hui ?",ph_upcoming:'Prochaines séances',tv_hero:'Où seras-tu et quand',tv_price:'Prix',tv_svc_ph:'Choisis un service',tv_offer:'Offre spéciale',tv_offer_price:'Prix réduit',tv_offer_dur:"Durée de l'offre",tv_dur1:'24 heures',tv_dur2:'48 heures',tv_dur3:'3 jours',tv_dur4:'1 semaine',tv_add_done:'✓ Annonce ajoutée'},
-    de:{home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab',ph_hero:'Wen fotografierst du heute?',ph_upcoming:'Nächste Termine',tv_hero:'Wo bist du und wann',tv_price:'Preis',tv_svc_ph:'Service wählen',tv_offer:'Sonderangebot',tv_offer_price:'Reduzierter Preis',tv_offer_dur:'Angebotsdauer',tv_dur1:'24 Stunden',tv_dur2:'48 Stunden',tv_dur3:'3 Tage',tv_dur4:'1 Woche',tv_add_done:'✓ Anzeige hinzugefügt'},
-    zh:{home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至',ph_hero:'今天拍谁？',ph_upcoming:'即将到来的拍摄',tv_hero:'你将在何时何地',tv_price:'价格',tv_svc_ph:'选择服务',tv_offer:'特别优惠',tv_offer_price:'折扣价',tv_offer_dur:'优惠时长',tv_dur1:'24小时',tv_dur2:'48小时',tv_dur3:'3天',tv_dur4:'1周',tv_add_done:'✓ 已添加'},
-    ja:{home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約',ph_hero:'今日は誰を撮る？',ph_upcoming:'今後の撮影',tv_hero:'いつどこにいる？',tv_price:'価格',tv_svc_ph:'サービスを選ぶ',tv_offer:'特別オファー',tv_offer_price:'割引価格',tv_offer_dur:'オファー期間',tv_dur1:'24時間',tv_dur2:'48時間',tv_dur3:'3日間',tv_dur4:'1週間',tv_add_done:'✓ 追加しました'}
+    it:{home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da',ph_hero:'Chi fotograferai oggi?',ph_upcoming:'Prossimi appuntamenti',tv_hero:'Dove sarai e quando',tv_price:'Prezzo',tv_svc_ph:'Scegli un servizio',tv_offer:'Offerta speciale',tv_offer_price:'Prezzo scontato',tv_offer_dur:'Durata offerta',tv_dur1:'24 ore',tv_dur2:'48 ore',tv_dur3:'3 giorni',tv_dur4:'1 settimana',tv_add_done:'✓ Annuncio aggiunto',tv_dates:'Date',tv_period_ph:'Scegli partenza e rientro',tv_price_total:'Prezzo totale',tv_price_day:'Al giorno',tv_opt:'(facoltativo)',tv_services_title:'I miei servizi',tv_fill:'Compila prima:',tv_total_s:'totale',tv_day_s:'/giorno'},
+    en:{home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From',ph_hero:'Who will you shoot today?',ph_upcoming:'Upcoming shoots',tv_hero:'Where will you be & when',tv_price:'Price',tv_svc_ph:'Choose a service',tv_offer:'Special offer',tv_offer_price:'Discounted price',tv_offer_dur:'Offer duration',tv_dur1:'24 hours',tv_dur2:'48 hours',tv_dur3:'3 days',tv_dur4:'1 week',tv_add_done:'✓ Listing added',tv_dates:'Dates',tv_period_ph:'Pick start and end',tv_price_total:'Total price',tv_price_day:'Per day',tv_opt:'(optional)',tv_services_title:'My services',tv_fill:'Fill in first:',tv_total_s:'total',tv_day_s:'/day'},
+    es:{home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde',ph_hero:'¿A quién fotografiarás hoy?',ph_upcoming:'Próximas sesiones',tv_hero:'Dónde estarás y cuándo',tv_price:'Precio',tv_svc_ph:'Elige un servicio',tv_offer:'Oferta especial',tv_offer_price:'Precio con descuento',tv_offer_dur:'Duración de la oferta',tv_dur1:'24 horas',tv_dur2:'48 horas',tv_dur3:'3 días',tv_dur4:'1 semana',tv_add_done:'✓ Anuncio añadido',tv_dates:'Fechas',tv_period_ph:'Elige inicio y fin',tv_price_total:'Precio total',tv_price_day:'Por día',tv_opt:'(opcional)',tv_services_title:'Mis servicios',tv_fill:'Completa antes:',tv_total_s:'total',tv_day_s:'/día'},
+    fr:{home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès',ph_hero:"Qui photographies-tu aujourd'hui ?",ph_upcoming:'Prochaines séances',tv_hero:'Où seras-tu et quand',tv_price:'Prix',tv_svc_ph:'Choisis un service',tv_offer:'Offre spéciale',tv_offer_price:'Prix réduit',tv_offer_dur:"Durée de l'offre",tv_dur1:'24 heures',tv_dur2:'48 heures',tv_dur3:'3 jours',tv_dur4:'1 semaine',tv_add_done:'✓ Annonce ajoutée',tv_dates:'Dates',tv_period_ph:'Choisis début et fin',tv_price_total:'Prix total',tv_price_day:'Par jour',tv_opt:'(facultatif)',tv_services_title:'Mes services',tv_fill:'Complète d’abord :',tv_total_s:'total',tv_day_s:'/jour'},
+    de:{home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab',ph_hero:'Wen fotografierst du heute?',ph_upcoming:'Nächste Termine',tv_hero:'Wo bist du und wann',tv_price:'Preis',tv_svc_ph:'Service wählen',tv_offer:'Sonderangebot',tv_offer_price:'Reduzierter Preis',tv_offer_dur:'Angebotsdauer',tv_dur1:'24 Stunden',tv_dur2:'48 Stunden',tv_dur3:'3 Tage',tv_dur4:'1 Woche',tv_add_done:'✓ Anzeige hinzugefügt',tv_dates:'Daten',tv_period_ph:'Start und Ende wählen',tv_price_total:'Gesamtpreis',tv_price_day:'Pro Tag',tv_opt:'(optional)',tv_services_title:'Meine Services',tv_fill:'Zuerst ausfüllen:',tv_total_s:'gesamt',tv_day_s:'/Tag'},
+    zh:{home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至',ph_hero:'今天拍谁？',ph_upcoming:'即将到来的拍摄',tv_hero:'你将在何时何地',tv_price:'价格',tv_svc_ph:'选择服务',tv_offer:'特别优惠',tv_offer_price:'折扣价',tv_offer_dur:'优惠时长',tv_dur1:'24小时',tv_dur2:'48小时',tv_dur3:'3天',tv_dur4:'1周',tv_add_done:'✓ 已添加',tv_dates:'日期',tv_period_ph:'选择开始和结束',tv_price_total:'总价',tv_price_day:'每天',tv_opt:'(可选)',tv_services_title:'我的服务',tv_fill:'请先填写：',tv_total_s:'总计',tv_day_s:'/天'},
+    ja:{home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約',ph_hero:'今日は誰を撮る？',ph_upcoming:'今後の撮影',tv_hero:'いつどこにいる？',tv_price:'価格',tv_svc_ph:'サービスを選ぶ',tv_offer:'特別オファー',tv_offer_price:'割引価格',tv_offer_dur:'オファー期間',tv_dur1:'24時間',tv_dur2:'48時間',tv_dur3:'3日間',tv_dur4:'1週間',tv_add_done:'✓ 追加しました',tv_dates:'日付',tv_period_ph:'開始と終了を選択',tv_price_total:'合計料金',tv_price_day:'1日あたり',tv_opt:'(任意)',tv_services_title:'マイサービス',tv_fill:'先に入力：',tv_total_s:'合計',tv_day_s:'/日'}
   };
   function hmDict(){ return HM_I18N[curLang]||HM_I18N.it||{}; }
   function setLang(lang){
@@ -3956,7 +4118,7 @@
     try{ history.pushState({init:1},''); }catch(e){}
     Array.prototype.forEach.call(document.querySelectorAll('[data-flag]'),function(el){ el.innerHTML=FLAGS[el.getAttribute('data-flag')]; });
     updateLangUI(curLang);
-    populateLocSelect(); applyTheme(); markTheme(); markRole(); updateAccountUI(); renderResults(); renderPopularDests(); renderServices(); renderBookings(); renderTrChats(); refreshNotifUI(); updateBookingUI(); skinNav(); renderProfileStats(); renderTravComposer(); initFirebase();
+    populateLocSelect(); applyTheme(); markTheme(); markRole(); updateAccountUI(); renderResults(); renderPopularDests(); renderServices(); renderBookings(); renderTrChats(); refreshNotifUI(); updateBookingUI(); skinNav(); renderProfileStats(); tvLoadAnns(); renderTravComposer(); initFirebase();
     attachAC('natInput','natMenu',function(){ return NATIONALITIES; }, saveProfile);
     attachAC('destInput','destMenu',function(){ return DESTINATIONS; }, null);
     var _st=document.getElementById('svcType'); if(_st) _st.innerHTML=svcOptionsHtml();
