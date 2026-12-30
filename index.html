@@ -781,6 +781,18 @@
   /* il segnalibro usava la stessa classe del tasto "Salva" delle Impostazioni: qui torna una semplice icona */
   .cardbtns .savebtn,.pola-btns .savebtn{background:none;border:none;border-radius:0;padding:6px 3px;color:var(--gold);box-shadow:none}
   .cardbtns .fav{padding:6px 3px}
+  /* chat */
+  .inbar{align-items:flex-end}
+  .inbar textarea.box{display:block;min-height:44px;padding:10px 15px;color:var(--text);min-width:0;box-sizing:border-box;resize:none;font-family:inherit;font-size:16px;line-height:1.35;color:var(--text);max-height:120px;outline:none;-webkit-appearance:none;appearance:none}
+  .inbar textarea.box::placeholder{color:var(--grey)} .inbar textarea.box:focus{border-color:var(--accent)}
+  .inbar .send{width:44px;height:44px} .inbar .send[disabled]{opacity:.4;pointer-events:none}
+  .bub{font-size:14.5px;white-space:pre-line;overflow-wrap:anywhere;width:fit-content} .bub .t{font-size:10.5px}
+  .chatday{text-align:center;font-size:12px;font-weight:700;color:var(--grey);margin:14px 0 10px}
+  .chatempty{text-align:center;font-size:14px;font-weight:600;color:var(--grey);margin:28px 16px}
+  .chatcard .cname small{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:1px;font-size:12px;font-weight:600;color:var(--grey)}
+  .nav>div .ic{position:relative}
+  .nav>div.has-new .ic::after{content:"";position:absolute;top:-2px;right:-5px;width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--goldb1),var(--goldb2));border:2px solid #16283E}
+  .bq-pill.canc{background:#EEF0F3;color:#5B6472}
   /* prenotazione dei servizi */
   .bq-pill{flex:none;font-size:11.5px;font-weight:800;padding:5px 11px;border-radius:999px;background:var(--light);color:var(--accent-d);white-space:nowrap}
   .bq-pill.wait{background:#FFF3DC;color:#7A5410} .bq-pill.ok{background:#DDF3E6;color:#125F3A} .bq-pill.no{background:#FDECEC;color:#B4231F} .bq-pill.exp{background:#EEF0F3;color:#5B6472}
@@ -1646,8 +1658,8 @@
       </div>
       <div class="chatbg" id="chatBody"></div>
       <div class="inbar">
-        <div class="box" data-i18n="chat_input">Scrivi un messaggio…</div>
-        <button class="send">➤</button>
+        <textarea class="box" id="chatIn" rows="1" maxlength="1000" enterkeyhint="send" data-i18n-ph="chat_input" placeholder="Scrivi un messaggio…"></textarea>
+        <button type="button" class="send" id="chatSend" aria-label="Invia" disabled>➤</button>
       </div>
     </div>
 
@@ -2364,8 +2376,7 @@
   function chatById(id){
     if(String(id).indexOf('bk-')===0) return bkChat(bkById(id));
     for(var i=0;i<EXAMPLE_CHATS.length;i++){ if(EXAMPLE_CHATS[i].id===id) return EXAMPLE_CHATS[i]; }
-    if(typeof PH_REQ_CHATS!=='undefined'){ for(var j=0;j<PH_REQ_CHATS.length;j++){ if(PH_REQ_CHATS[j].id===id) return PH_REQ_CHATS[j]; } }
-    return null;
+    return demoPhChat(id);
   }
   /* stato letto/non-letto persistente per-email (override sul valore di default della chat) */
   var chatReadOverride={};
@@ -2373,17 +2384,21 @@
   function loadChatRead(){ try{ return JSON.parse(localStorage.getItem(chatReadKey())||'{}')||{}; }catch(e){ return {}; } }
   function saveChatRead(m){ try{ if(accountEmail) localStorage.setItem(chatReadKey(), JSON.stringify(m)); }catch(e){} }
   function isChatUnread(c){ return chatReadOverride.hasOwnProperty(c.id)?!!chatReadOverride[c.id]:!!c.unread; }
-  function setChatUnread(id,unread){ var m=loadChatRead(); m[id]=!!unread; saveChatRead(m); chatReadOverride=m; }
+  function setChatUnread(id,unread){
+    if(String(id).indexOf('bk-')===0){ var r=bkById(id); if(r){ (r.un=r.un||{})[chatSide()]=!!unread; bkSave(); } return; }
+    var m=loadChatRead(); m[id]=!!unread; saveChatRead(m); chatReadOverride=m;
+  }
   function chatRowHtml(c){
-    var last=c.msgs.length?c.msgs[c.msgs.length-1].t:'';
+    var ms=chatMsgs(c), lm=ms[ms.length-1]||{t:''}, last=(lm.me?(hmDict().ch_you||'Tu')+': ':'')+lm.t;
+    var when=lm.at?(atISO(lm.at)===todayISO()?hourTxt(lm.at):dayTxt(lm.at)):c.time;
     var un=isChatUnread(c);
     var dot=un?'<span class="cdot"></span>':'';
     var sel=(c.id===selChatId)?' sel':'';
     return '<div class="chatcard'+sel+'" data-cid="'+c.id+'">'
-      +'<div class="cav">'+avatarSvg(c.name)+'</div>'
-      +'<div class="cmid"><div class="cname">'+escHtml(c.name)+'</div>'
+      +'<div class="cav">'+faceHtml(c.photo,c.name)+'</div>'
+      +'<div class="cmid"><div class="cname">'+escHtml(c.name)+' <small>'+escHtml(c.sub)+'</small></div>'
       +'<div class="cprev'+(un?' unread':'')+'">'+escHtml(last)+'</div></div>'
-      +'<div class="cend"><span class="ctime">'+escHtml(c.time)+'</span>'+dot+'</div>'
+      +'<div class="cend"><span class="ctime">'+escHtml(when)+'</span>'+dot+'</div>'
       +'</div>';
   }
   /* lista chat condivisa viaggiatore/fotografo. chatListCtx = quale lista è a schermo, per ridisegnarla. */
@@ -2392,9 +2407,10 @@
     var list=document.getElementById(listId); if(!list) return;
     chatListCtx={list:listId, empty:emptyId, btn:btnId};
     chatReadOverride=loadChatRead();
-    list.innerHTML=EXAMPLE_CHATS.map(chatRowHtml).join('');
+    var cs=chatsForRole();
+    list.innerHTML=cs.map(chatRowHtml).join('');
     bindChatCards(listId);
-    var empty=document.getElementById(emptyId); if(empty) empty.style.display=EXAMPLE_CHATS.length?'none':'';
+    var empty=document.getElementById(emptyId); if(empty) empty.style.display=cs.length?'none':'';
     armChatMenuBtn();
   }
   function renderTrChats(){ renderChatList('trChatList','trChatsEmpty','trChatsMenuBtn'); }
@@ -2455,10 +2471,12 @@
     closeChatMenu(); renderCurChatList(); refreshNotifUI();
   }
   /* ---- Notifiche: pallino campanella + drawer + notifica di sistema del telefono ---- */
-  function unreadChatsList(){ chatReadOverride=loadChatRead(); return EXAMPLE_CHATS.filter(function(c){ return isChatUnread(c); }); }
+  function unreadChatsList(){ chatReadOverride=loadChatRead(); return chatsForRole().filter(function(c){ return isChatUnread(c); }); }
   function refreshNotifUI(){
     var list=unreadChatsList(), news=bkNews();
     var b=document.getElementById('bellBadge'); if(b) b.classList.toggle('on', list.length+news.length>0);
+    /* pallino sull'icona Chat della barra in basso, per entrambi i ruoli */
+    document.querySelectorAll('.nav [data-i18n="nav_chat"]').forEach(function(e){ e.parentNode.classList.toggle('has-new', list.length>0); });
     var body=document.getElementById('notifBody'); if(!body) return;
     var d=I18N[curLang]||I18N.it||{};
     if(!list.length&&!news.length){ body.innerHTML='<p class="muted" style="text-align:center;margin:24px 8px">'+escHtml(d.notif_empty||'Nessuna notifica al momento.')+'</p>'; return; }
@@ -2467,7 +2485,7 @@
       return '<div class="notifrow" onclick="closeDrawer(\'notifDrawer\');openBookingDetail(\''+r.id+'\')">'
         +'<span class="ni">'+(ok?'✅':'📅')+'</span><div class="nt"><b>'+escHtml((ok?d.rq_accepted:d.rq_rejected)+' · '+userInfo(r.by,r.byName).name)+'</b><span>'+escHtml(r.svc+' · '+r.loc+' · '+daysTxt(r.days))+'</span></div></div>';
     }).join('')+list.map(function(c){
-      var last=c.msgs.length?c.msgs[c.msgs.length-1].t:'';
+      var ms=chatMsgs(c), last=ms.length?ms[ms.length-1].t:'';
       return '<div class="notifrow" onclick="closeDrawer(\'notifDrawer\');openChat(\''+c.id+'\')">'
         +'<span class="ni">💬</span><div class="nt"><b>'+escHtml((d.notif_new_msg||'Nuovo messaggio')+' · '+c.name)+'</b><span>'+escHtml(last)+'</span></div></div>';
     }).join('');
@@ -2494,16 +2512,94 @@
     renderTrChats(); refreshNotifUI();
     if(msgNotifOn()) pushSystemNotif('PHOllowME', c.name+': '+text);
   }
-  function openChat(id){
-    var c=chatById(id); if(!c) return;
-    if(isChatUnread(c)){ setChatUnread(id,false); renderTrChats(); refreshNotifUI(); }
+  /* ==== CHAT (2026-12-30) ====
+     - chat di una prenotazione vera (id 'bk-…'): messaggi dentro la richiesta, r.msgs=[{s:'c'|'p',t,at}] e r.un={c,p} = non letto per viaggiatore/fotografo
+     - chat di prova: i messaggi scritti restano per account in phollowme_chatlog:<email> = {idChat:[{t,at}]} */
+  var curChatId=null;
+  function chatSide(){ return currentRole==='photographer'?'p':'c'; }
+  function chatLogKey(){ return 'phollowme_chatlog:'+tvMe(); }
+  function chatLog(){ try{ return JSON.parse(localStorage.getItem(chatLogKey())||'{}')||{}; }catch(e){ return {}; } }
+  /* messaggi di prova + quelli scritti davvero */
+  function chatMsgs(c){
+    return c.id.indexOf('bk-')===0 ? c.msgs : c.msgs.concat((chatLog()[c.id]||[]).map(function(m){ return {me:true,t:m.t,at:m.at}; }));
+  }
+  /* clienti di prova del fotografo (richieste e appuntamenti): la chat si ricostruisce dai loro dati */
+  function demoPhChat(id){
+    var r=reqById(id);
+    if(r) return {id:r.id, name:r.client, sub:r.svc+' · '+r.city, time:'', msgs:[{me:false,t:r.first,tm:''}]};
+    var a=PH_APPOINTMENTS.concat(PH_WEEK).filter(function(x){ return x.id===id; })[0];
+    return a?{id:a.id, name:a.client, sub:a.svc+' · '+a.city, time:'', msgs:[{me:false,t:'Ciao! Ci vediamo il '+a.date+' per il servizio.',tm:''}]}:null;
+  }
+  /* elenco Messaggi del ruolo attivo: la conversazione più recente in alto, sotto quelle di prova mai toccate */
+  function chatsForRole(){
+    var ph=currentRole==='photographer', me=tvMe(), log=chatLog();
+    var l=bkReqs.filter(function(r){ return (ph?r.by:r.cl)===me; }).map(bkChat).filter(function(c){ return c.msgs.length; });
+    if(ph) Object.keys(log).forEach(function(id){ var c=demoPhChat(id); if(c) l.push(c); });
+    l=l.concat(EXAMPLE_CHATS).map(function(c){ var m=chatMsgs(c); return {c:c, at:(m.length&&m[m.length-1].at)||0}; });
+    return l.sort(function(a,b){ return b.at-a.at; }).map(function(x){ return x.c; });
+  }
+  function atISO(at){ var d=new Date(at); return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+  function hourTxt(at){ return new Date(at).toLocaleTimeString(curLang,{hour:'2-digit',minute:'2-digit'}); }
+  function dayTxt(at){
+    var g=atISO(at), t=todayISO(), n=g===t?0:(g===isoAdd(t,-1)?-1:null);
+    if(n!==null){ try{ var s=new Intl.RelativeTimeFormat(curLang,{numeric:'auto'}).format(n,'day'); return s.charAt(0).toUpperCase()+s.slice(1); }catch(e){} }
+    return fmtDate(g);
+  }
+  function chatBodyHtml(c){
+    var ms=chatMsgs(c), day='', h=c.info?'<div class="chatinfo">'+escHtml(c.info)+'</div>':'';
+    if(!ms.length) h+='<p class="chatempty">'+escHtml(hmDict().ch_empty||'Scrivi il primo messaggio.')+'</p>';
+    ms.forEach(function(m){
+      if(m.at && atISO(m.at)!==day){ day=atISO(m.at); h+='<div class="chatday">'+escHtml(dayTxt(m.at))+'</div>'; }
+      var tm=m.at?hourTxt(m.at):m.tm;
+      h+='<div class="bub '+(m.me?'me':'them')+'">'+escHtml(m.t)+(tm?'<span class="t">'+escHtml(tm)+'</span>':'')+'</div>';
+    });
+    return h;
+  }
+  function renderChat(){
+    var c=curChatId?chatById(curChatId):null; if(!c) return;
     var nm=document.getElementById('chatName'); if(nm) nm.textContent=c.name;
     var sb=document.getElementById('chatSub'); if(sb) sb.textContent=c.sub;
     var av=document.getElementById('chatAvatar'); if(av){ av.style.overflow='hidden'; av.innerHTML=faceHtml(c.photo,c.name); }
-    var body=document.getElementById('chatBody');
-    if(body){ body.innerHTML=(c.info?'<div class="chatinfo">'+escHtml(c.info)+'</div>':'')+c.msgs.map(function(m){ return '<div class="bub '+(m.me?'me':'them')+'">'+escHtml(m.t)+'<span class="t">'+escHtml(m.tm)+'</span></div>'; }).join(''); }
-    show('ph_chat');
-    if(body) body.scrollTop=body.scrollHeight;
+    var body=document.getElementById('chatBody'); if(body){ body.innerHTML=chatBodyHtml(c); body.scrollTop=body.scrollHeight; }
+  }
+  function openChat(id){
+    var c=chatById(id); if(!c) return;
+    if(isChatUnread(c)){ setChatUnread(id,false); refreshNotifUI(); }
+    if(curChatId!==id){ var i=document.getElementById('chatIn'); if(i) i.value=''; }
+    curChatId=id; chatInChanged();
+    show('ph_chat'); renderChat();
+  }
+  function chatInChanged(){
+    var i=document.getElementById('chatIn'), b=document.getElementById('chatSend'); if(!i) return;
+    if(b) b.disabled=!i.value.trim();
+    i.style.height='auto'; if(i.value) i.style.height=Math.min(i.scrollHeight+2,120)+'px';
+  }
+  function sendChat(){
+    var i=document.getElementById('chatIn'), t=i?i.value.trim():'', id=curChatId; if(!t||!id||!chatById(id)) return;
+    if(id.indexOf('bk-')===0){
+      var r=bkById(id), s=chatSide(); (r.msgs=r.msgs||[]).push({s:s,t:t,at:Date.now()});
+      r.un=r.un||{}; r.un[s==='c'?'p':'c']=true; bkSave();
+    } else {
+      var l=chatLog(); (l[id]=l[id]||[]).push({t:t,at:Date.now()});
+      try{ localStorage.setItem(chatLogKey(), JSON.stringify(l)); }catch(e){}
+    }
+    i.value=''; chatInChanged(); renderChat(); refreshNotifUI();
+  }
+  function initChat(){
+    var i=document.getElementById('chatIn'), b=document.getElementById('chatSend'), v=document.getElementById('ph_chat'); if(!i||!b) return;
+    i.addEventListener('input',chatInChanged);
+    i.addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){ e.preventDefault(); sendChat(); } });
+    b.addEventListener('mousedown',function(e){ e.preventDefault(); }); /* la tastiera resta aperta dopo l'invio */
+    b.addEventListener('click',sendChat);
+    /* con la tastiera aperta la pagina occupa solo la parte visibile: la casella resta sopra i tasti */
+    var vv=window.visualViewport; if(!vv) return;
+    var fit=function(){
+      var on=document.activeElement===i && window.innerHeight-vv.height>120, body=document.getElementById('chatBody');
+      v.style.top=on?vv.offsetTop+'px':''; v.style.bottom=on?Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px':'';
+      if(on&&body) body.scrollTop=body.scrollHeight;
+    };
+    vv.addEventListener('resize',fit); vv.addEventListener('scroll',fit);
+    i.addEventListener('focus',fit); i.addEventListener('blur',fit);
   }
   function escHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function segVal(id){ var s=document.getElementById(id); if(!s) return ''; var b=s.querySelector('button.on'); return b?(b.getAttribute('data-val')||''):''; }
@@ -2647,7 +2743,7 @@
     target.classList.add('active');
     var sc=target.querySelector('.scroll'); if(sc) sc.scrollTop=0;
     /* prenotazioni e richieste cambiano da un ruolo (o account) all'altro: le ridisegno all'apertura */
-    if(id==='bookings') renderBookings(); else if(id==='home') refreshNotifUI(); else if(id==='ph_dash') renderPhHome(); else if(id==='ph_requests') renderRequests(); else if(id==='ph_avail') renderAgenda();
+    if(id==='bookings') renderBookings(); else if(id==='home') refreshNotifUI(); else if(id==='ph_dash'){ renderPhHome(); refreshNotifUI(); } else if(id==='ph_requests') renderRequests(); else if(id==='ph_avail') renderAgenda();
     saveLastView(id); /* così dopo un reload l'app resta sulla pagina corrente, non torna alla home */
     /* liste chat: ridisegno e azzero la selezione uscendo */
     if(id==='tr_chats'){ clearChatSel(); renderTrChats(); }
@@ -3432,14 +3528,7 @@
   function setReqStatus(id,st){ if(String(id).indexOf('bk-')===0){ bkDecide(id,st); return; } var r=reqById(id); if(!r) return; r.status=st; renderRequests(); renderPhStats(); }
   function acceptRequest(id){ setReqStatus(id,'ok'); }
   function rejectRequest(id){ setReqStatus(id,'no'); }
-  /* conversazioni nate da una richiesta: tenute a parte così non finiscono nella lista Messaggi del viaggiatore */
-  var PH_REQ_CHATS=[];
-  function msgRequest(id){
-    if(String(id).indexOf('bk-')===0){ openChat(id); return; }
-    var r=reqById(id); if(!r) return;
-    if(!chatById(r.id)) PH_REQ_CHATS.push({id:r.id, name:r.client, sub:r.svc+' · '+r.city, time:'ora', msgs:[{me:false,t:r.first,tm:'ora'}]});
-    openChat(r.id);
-  }
+  function msgRequest(id){ openChat(id); }
   /* --- card appuntamento in stile Home viaggiatore: foto città + servizio + data, apribili al tocco --- */
   function phUpcoming(){
     /* quelli veri già passati escono dalla Home (restano in Agenda) */
@@ -3509,15 +3598,8 @@
     s('apptSvc',a.svc); s('apptDate',a.date); s('apptTime',a.time); s('apptCost',a.cost||'—'); s('apptNotes',a.notes||'—');
     show('ph_appt_detail');
   }
-  /* "Manda un messaggio" al cliente dell'appuntamento aperto: come per le richieste,
-     la conversazione viene creata al volo e tenuta fuori da EXAMPLE_CHATS. */
-  function msgAppt(){
-    var a=apptById(currentApptId); if(!a) return;
-    if(!chatById(a.id)) PH_REQ_CHATS.push({id:a.id, name:a.client, sub:a.svc+' · '+a.city, time:'ora', msgs:[
-      {me:false, t:'Ciao! Ci vediamo il '+a.date+' per il servizio.', tm:'ora'}
-    ]});
-    openChat(a.id);
-  }
+  /* "Manda un messaggio" al cliente dell'appuntamento aperto */
+  function msgAppt(){ if(currentApptId) openChat(currentApptId); }
   function addService(){
     var list=document.getElementById('svcList'); if(!list) return;
     var d=I18N[curLang];
@@ -3672,7 +3754,7 @@
       +(offerOn(a)?'<span class="tv-pill offer">✨ '+escHtml((hmDict().of_until||'Offerta fino al')+' '+offerEndTxt(a))+'</span>':'')+'</div></div></div>';
   }
   /* ==== PRENOTAZIONE DEI SERVIZI (2026-12-29): il viaggiatore chiede, il fotografo accetta o rifiuta. Niente pagamento per ora.
-     Una richiesta = {id:'bk-…', annId, by/byName (fotografo), cl/clName (viaggiatore), loc, svc, days:[ISO], total, note, status:''|'ok'|'no', created, unseen}
+     Una richiesta = {id:'bk-…', annId, by/byName (fotografo), cl/clName (viaggiatore), loc, svc, days:[ISO], total, note, status:''|'ok'|'no'|'canc', created, unseen, msgs, un}
      ==== */
   var bkReqs=[];
   function bkLoad(){ try{ bkReqs=JSON.parse(localStorage.getItem('phollowme_bookreq')||'[]'); }catch(e){ bkReqs=[]; } if(!Array.isArray(bkReqs)) bkReqs=[]; }
@@ -3683,7 +3765,7 @@
   function bkState(r){ return r.status||(bkLastDay(r)<todayISO()?'exp':'wait'); }
   function bkStateTxt(r){
     var hm=hmDict(), d=I18N[curLang]||I18N.it;
-    return {wait:hm.bq_wait||'In attesa', ok:d.bk_confirmed||'Confermata', no:hm.bq_no||'Rifiutata', exp:hm.bq_exp||'Scaduta'}[bkState(r)];
+    return {wait:hm.bq_wait||'In attesa', ok:d.bk_confirmed||'Confermata', no:hm.bq_no||'Rifiutata', exp:hm.bq_exp||'Scaduta', canc:hm.bq_canc||'Annullata'}[bkState(r)];
   }
   function bkPill(r){ return '<span class="bq-pill '+bkState(r)+'">'+escHtml(bkStateTxt(r))+'</span>'; }
   function bkMoney(n){ return fmtNum(n, n%1?2:0, true)+' €'; }
@@ -3788,7 +3870,7 @@
   }
 
   /* ---- viaggiatore: "Le mie prenotazioni" ---- */
-  function myBookings(){ return bkReqs.filter(function(r){ return r.cl===tvMe(); }); }
+  function myBookings(){ return bkReqs.filter(function(r){ return r.cl===tvMe() && r.status!=='canc'; }); }
   function bkCardHtml(r){
     var u=userInfo(r.by,r.byName), live=tvAnnouncements.some(function(a){ return a.id===r.annId; }), sid='svc-'+r.annId;
     return '<div class="polaroid" onclick="openBookingDetail(\''+r.id+'\')">'
@@ -3807,8 +3889,9 @@
   function cancelBk(){
     var r=bkById(currentBookingId); if(!r||bkState(r)!=='wait') return;
     if(!confirm(hmDict().bq_cancel_q||'Vuoi annullare questa richiesta?')) return;
-    bkReqs=bkReqs.filter(function(x){ return x!==r; }); bkChanged();
-    _activate('bookings');
+    if(r.note||(r.msgs&&r.msgs.length)) r.status='canc'; /* c'è una conversazione: la tengo */
+    else bkReqs=bkReqs.filter(function(x){ return x!==r; });
+    bkChanged(); _activate('bookings');
   }
 
   /* ---- fotografo: richieste e agenda ---- */
@@ -3816,7 +3899,7 @@
   /* prima quelle da decidere; quelle già decise restano finché la data non è passata */
   function bkRequests(){
     var t=todayISO();
-    return bkReqs.filter(function(r){ return r.by===tvMe() && bkLastDay(r)>=t; })
+    return bkReqs.filter(function(r){ return r.by===tvMe() && r.status!=='canc' && bkLastDay(r)>=t; })
       .sort(function(x,y){ return (x.status?1:0)-(y.status?1:0) || y.created-x.created; })
       .map(function(r){ var u=userInfo(r.cl,r.clName);
         return { id:r.id, real:true, client:u.name, photo:u.photo, svc:r.svc, date:daysTxt(r.days), city:r.loc, cost:bkMoney(r.total), note:r.note, status:r.status, taken:!r.status&&bkTaken(r) }; });
@@ -3853,8 +3936,9 @@
   function bkChat(r){
     if(!r) return null;
     var ph=currentRole==='photographer', u=ph?userInfo(r.cl,r.clName):userInfo(r.by,r.byName);
-    return { id:r.id, name:u.name, photo:u.photo, sub:r.svc+' · '+r.loc, info:daysTxt(r.days)+' · '+bkStateTxt(r),
-      msgs:r.note?[{me:!ph, t:r.note, tm:new Date(r.created).toLocaleDateString(curLang,{day:'numeric',month:'short'})}]:[] };
+    var side=ph?'p':'c', l=(r.note?[{s:'c',t:r.note,at:r.created}]:[]).concat(r.msgs||[]);
+    return { id:r.id, name:u.name, photo:u.photo, sub:r.svc+' · '+r.loc, info:daysTxt(r.days)+' · '+bkStateTxt(r), time:'', unread:!!(r.un&&r.un[side]),
+      msgs:l.map(function(m){ return {me:m.s===side,t:m.t,at:m.at}; }) };
   }
   /* risposte del fotografo che il viaggiatore non ha ancora aperto: vanno nella campanella */
   function bkNews(){ return bkReqs.filter(function(r){ return r.cl===tvMe() && r.status && r.unseen; }); }
@@ -3986,6 +4070,7 @@
     if(!confirm(I18N[curLang].acc_delete_confirm)) return;
     tvAnnouncements=tvAnnouncements.filter(function(a){ return !tvMine(a); }); tvChanged();
     bkReqs=bkReqs.filter(function(r){ return r.cl!==tvMe() && r.by!==tvMe(); }); bkSave();
+    try{ localStorage.removeItem(chatLogKey()); localStorage.removeItem(chatReadKey()); }catch(e){}
     clearProfile(); clearRole(); clearName();
     var u=fbAuth&&fbAuth.currentUser;
     if(!u){ alert(I18N[curLang].acc_delete_done); logout(); return; }
@@ -4065,13 +4150,13 @@
   /* ---- i18n ---- */
   /* stringhe nuove della Home/Profilo (stile anteprima), tradotte a parte: il dizionario principale resta invariato */
   var HM_I18N={
-    it:{bq_title:"Richiedi prenotazione",bq_whole:"Tutto il periodo",bq_days:"Scegli i giorni",bq_note:"Messaggio per il fotografo (facoltativo)",bq_note_ph:"Es. siamo in due, ci piacerebbe scattare al tramonto…",bq_nopay:"Per ora non paghi nulla: prima il fotografo deve accettare.",bq_send:"Invia richiesta",bq_pick:"Scegli almeno un giorno.",bq_sent:"Richiesta inviata!",bq_sent_sub:"Appena il fotografo risponde lo vedi nella campanella e nelle tue prenotazioni.",bq_see:"Vedi la prenotazione",bq_wait:"In attesa",bq_no:"Rifiutata",bq_exp:"Scaduta",bq_cancel:"Annulla richiesta",bq_cancel_q:"Vuoi annullare questa richiesta?",bq_reject_q:"Vuoi rifiutare questa richiesta?",bq_booked:"Già prenotato",bq_taken:"Queste date sono già prenotate.",bq_time:"Da concordare",bq_status:"Stato",home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da',ph_hero:'Chi fotograferai oggi?',ph_upcoming:'Prossimi appuntamenti',tv_hero:'Dove sarai e quando',tv_price:'Prezzo',tv_svc_ph:'Scegli un servizio',tv_offer:'Offerta speciale',tv_offer_price:'Prezzo scontato',tv_offer_dur:'Durata offerta',tv_dur1:'24 ore',tv_dur2:'48 ore',tv_dur3:'3 giorni',tv_dur4:'1 settimana',tv_add_done:'✓ Annuncio aggiunto',tv_dates:'Date',tv_period_ph:'Scegli partenza e rientro',tv_price_total:'Prezzo totale',tv_price_day:'Al giorno',tv_opt:'(facoltativo)',tv_services_title:'I miei servizi',tv_fill:'Compila prima:',tv_total_s:'totale',tv_day_s:'/giorno',tv_save:'Salva',tv_no_services:'Non hai ancora creato servizi.',pr_bio:'La tua bio',pr_equip_ph:'Es. Sony A7 IV',pr_add:'Aggiungi',pr_spec_hint:'Tocca quelle che offri',s_all_svc:'Tutti i servizi',r_one:'1 fotografo disponibile',s_all_places:'Tutte le destinazioni',of_until:'Offerta fino al',of_until_s:'fino al',of_ended:'Offerta terminata',of_places:'Luoghi',tv_offer_low:'Il prezzo scontato deve essere più basso del prezzo totale.'},
-    en:{bq_title:"Request booking",bq_whole:"Whole period",bq_days:"Choose days",bq_note:"Message for the photographer (optional)",bq_note_ph:"E.g. there are two of us, we’d love a sunset shoot…",bq_nopay:"You pay nothing for now: the photographer has to accept first.",bq_send:"Send request",bq_pick:"Choose at least one day.",bq_sent:"Request sent!",bq_sent_sub:"As soon as the photographer replies, you’ll see it under the bell and in your bookings.",bq_see:"View booking",bq_wait:"Pending",bq_no:"Declined",bq_exp:"Expired",bq_cancel:"Cancel request",bq_cancel_q:"Do you want to cancel this request?",bq_reject_q:"Do you want to decline this request?",bq_booked:"Already booked",bq_taken:"These dates are already booked.",bq_time:"To be agreed",bq_status:"Status",home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From',ph_hero:'Who will you shoot today?',ph_upcoming:'Upcoming shoots',tv_hero:'Where will you be & when',tv_price:'Price',tv_svc_ph:'Choose a service',tv_offer:'Special offer',tv_offer_price:'Discounted price',tv_offer_dur:'Offer duration',tv_dur1:'24 hours',tv_dur2:'48 hours',tv_dur3:'3 days',tv_dur4:'1 week',tv_add_done:'✓ Listing added',tv_dates:'Dates',tv_period_ph:'Pick start and end',tv_price_total:'Total price',tv_price_day:'Per day',tv_opt:'(optional)',tv_services_title:'My services',tv_fill:'Fill in first:',tv_total_s:'total',tv_day_s:'/day',tv_save:'Save',tv_no_services:"You haven't created any services yet.",pr_bio:'Your bio',pr_equip_ph:'E.g. Sony A7 IV',pr_add:'Add',pr_spec_hint:'Tap the ones you offer',s_all_svc:'All services',r_one:'1 photographer available',s_all_places:'All destinations',of_until:'Offer until',of_until_s:'until',of_ended:'Offer ended',of_places:'Places',tv_offer_low:'The discounted price must be lower than the total price.'},
-    es:{bq_title:"Solicitar reserva",bq_whole:"Todo el periodo",bq_days:"Elige los días",bq_note:"Mensaje para el fotógrafo (opcional)",bq_note_ph:"Ej. somos dos, nos gustaría al atardecer…",bq_nopay:"Por ahora no pagas nada: primero el fotógrafo debe aceptar.",bq_send:"Enviar solicitud",bq_pick:"Elige al menos un día.",bq_sent:"¡Solicitud enviada!",bq_sent_sub:"En cuanto el fotógrafo responda, lo verás en la campana y en tus reservas.",bq_see:"Ver la reserva",bq_wait:"Pendiente",bq_no:"Rechazada",bq_exp:"Caducada",bq_cancel:"Cancelar solicitud",bq_cancel_q:"¿Quieres cancelar esta solicitud?",bq_reject_q:"¿Quieres rechazar esta solicitud?",bq_booked:"Ya reservado",bq_taken:"Estas fechas ya están reservadas.",bq_time:"Por acordar",bq_status:"Estado",home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde',ph_hero:'¿A quién fotografiarás hoy?',ph_upcoming:'Próximas sesiones',tv_hero:'Dónde estarás y cuándo',tv_price:'Precio',tv_svc_ph:'Elige un servicio',tv_offer:'Oferta especial',tv_offer_price:'Precio con descuento',tv_offer_dur:'Duración de la oferta',tv_dur1:'24 horas',tv_dur2:'48 horas',tv_dur3:'3 días',tv_dur4:'1 semana',tv_add_done:'✓ Anuncio añadido',tv_dates:'Fechas',tv_period_ph:'Elige inicio y fin',tv_price_total:'Precio total',tv_price_day:'Por día',tv_opt:'(opcional)',tv_services_title:'Mis servicios',tv_fill:'Completa antes:',tv_total_s:'total',tv_day_s:'/día',tv_save:'Guardar',tv_no_services:'Aún no has creado servicios.',pr_bio:'Tu bio',pr_equip_ph:'Ej. Sony A7 IV',pr_add:'Añadir',pr_spec_hint:'Toca las que ofreces',s_all_svc:'Todos los servicios',r_one:'1 fotógrafo disponible',s_all_places:'Todos los destinos',of_until:'Oferta hasta el',of_until_s:'hasta el',of_ended:'Oferta terminada',of_places:'Lugares',tv_offer_low:'El precio con descuento debe ser inferior al precio total.'},
-    fr:{bq_title:"Demander une réservation",bq_whole:"Toute la période",bq_days:"Choisir les jours",bq_note:"Message pour le photographe (facultatif)",bq_note_ph:"Ex. nous sommes deux, nous aimerions au coucher du soleil…",bq_nopay:"Vous ne payez rien pour l’instant : le photographe doit d’abord accepter.",bq_send:"Envoyer la demande",bq_pick:"Choisissez au moins un jour.",bq_sent:"Demande envoyée !",bq_sent_sub:"Dès que le photographe répond, vous le voyez dans la cloche et dans vos réservations.",bq_see:"Voir la réservation",bq_wait:"En attente",bq_no:"Refusée",bq_exp:"Expirée",bq_cancel:"Annuler la demande",bq_cancel_q:"Voulez-vous annuler cette demande ?",bq_reject_q:"Voulez-vous refuser cette demande ?",bq_booked:"Déjà réservé",bq_taken:"Ces dates sont déjà réservées.",bq_time:"À convenir",bq_status:"Statut",home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès',ph_hero:"Qui photographies-tu aujourd'hui ?",ph_upcoming:'Prochaines séances',tv_hero:'Où seras-tu et quand',tv_price:'Prix',tv_svc_ph:'Choisis un service',tv_offer:'Offre spéciale',tv_offer_price:'Prix réduit',tv_offer_dur:"Durée de l'offre",tv_dur1:'24 heures',tv_dur2:'48 heures',tv_dur3:'3 jours',tv_dur4:'1 semaine',tv_add_done:'✓ Annonce ajoutée',tv_dates:'Dates',tv_period_ph:'Choisis début et fin',tv_price_total:'Prix total',tv_price_day:'Par jour',tv_opt:'(facultatif)',tv_services_title:'Mes services',tv_fill:'Complète d’abord :',tv_total_s:'total',tv_day_s:'/jour',tv_save:'Enregistrer',tv_no_services:"Tu n'as pas encore créé de service.",pr_bio:'Ta bio',pr_equip_ph:'Ex. Sony A7 IV',pr_add:'Ajouter',pr_spec_hint:'Touche celles que tu proposes',s_all_svc:'Tous les services',r_one:'1 photographe disponible',s_all_places:'Toutes les destinations',of_until:'Offre jusqu’au',of_until_s:'jusqu’au',of_ended:'Offre terminée',of_places:'Lieux',tv_offer_low:'Le prix réduit doit être inférieur au prix total.'},
-    de:{bq_title:"Buchung anfragen",bq_whole:"Ganzer Zeitraum",bq_days:"Tage wählen",bq_note:"Nachricht an den Fotografen (optional)",bq_note_ph:"Z. B. wir sind zu zweit und hätten gern Fotos bei Sonnenuntergang…",bq_nopay:"Du zahlst jetzt noch nichts: Erst muss der Fotograf annehmen.",bq_send:"Anfrage senden",bq_pick:"Wähle mindestens einen Tag.",bq_sent:"Anfrage gesendet!",bq_sent_sub:"Sobald der Fotograf antwortet, siehst du es bei der Glocke und in deinen Buchungen.",bq_see:"Buchung ansehen",bq_wait:"Ausstehend",bq_no:"Abgelehnt",bq_exp:"Abgelaufen",bq_cancel:"Anfrage zurückziehen",bq_cancel_q:"Möchtest du diese Anfrage zurückziehen?",bq_reject_q:"Möchtest du diese Anfrage ablehnen?",bq_booked:"Bereits gebucht",bq_taken:"Diese Termine sind bereits gebucht.",bq_time:"Nach Absprache",bq_status:"Status",home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab',ph_hero:'Wen fotografierst du heute?',ph_upcoming:'Nächste Termine',tv_hero:'Wo bist du und wann',tv_price:'Preis',tv_svc_ph:'Service wählen',tv_offer:'Sonderangebot',tv_offer_price:'Reduzierter Preis',tv_offer_dur:'Angebotsdauer',tv_dur1:'24 Stunden',tv_dur2:'48 Stunden',tv_dur3:'3 Tage',tv_dur4:'1 Woche',tv_add_done:'✓ Anzeige hinzugefügt',tv_dates:'Daten',tv_period_ph:'Start und Ende wählen',tv_price_total:'Gesamtpreis',tv_price_day:'Pro Tag',tv_opt:'(optional)',tv_services_title:'Meine Services',tv_fill:'Zuerst ausfüllen:',tv_total_s:'gesamt',tv_day_s:'/Tag',tv_save:'Speichern',tv_no_services:'Du hast noch keine Services erstellt.',pr_bio:'Deine Bio',pr_equip_ph:'Z. B. Sony A7 IV',pr_add:'Hinzufügen',pr_spec_hint:'Tippe auf das, was du anbietest',s_all_svc:'Alle Services',r_one:'1 Fotograf verfügbar',s_all_places:'Alle Reiseziele',of_until:'Angebot bis',of_until_s:'bis',of_ended:'Angebot beendet',of_places:'Orte',tv_offer_low:'Der reduzierte Preis muss niedriger als der Gesamtpreis sein.'},
-    zh:{bq_title:"申请预订",bq_whole:"整个时段",bq_days:"选择日期",bq_note:"给摄影师的留言（可选）",bq_note_ph:"例如：我们两个人，想在日落时拍摄…",bq_nopay:"现在无需付款：需摄影师先接受。",bq_send:"发送申请",bq_pick:"请至少选择一天。",bq_sent:"申请已发送！",bq_sent_sub:"摄影师回复后，你会在铃铛和预订中看到。",bq_see:"查看预订",bq_wait:"待确认",bq_no:"已拒绝",bq_exp:"已过期",bq_cancel:"取消申请",bq_cancel_q:"要取消这个申请吗？",bq_reject_q:"要拒绝这个申请吗？",bq_booked:"已被预订",bq_taken:"这些日期已被预订。",bq_time:"待商定",bq_status:"状态",home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至',ph_hero:'今天拍谁？',ph_upcoming:'即将到来的拍摄',tv_hero:'你将在何时何地',tv_price:'价格',tv_svc_ph:'选择服务',tv_offer:'特别优惠',tv_offer_price:'折扣价',tv_offer_dur:'优惠时长',tv_dur1:'24小时',tv_dur2:'48小时',tv_dur3:'3天',tv_dur4:'1周',tv_add_done:'✓ 已添加',tv_dates:'日期',tv_period_ph:'选择开始和结束',tv_price_total:'总价',tv_price_day:'每天',tv_opt:'(可选)',tv_services_title:'我的服务',tv_fill:'请先填写：',tv_total_s:'总计',tv_day_s:'/天',tv_save:'保存',tv_no_services:'你还没有创建服务。',pr_bio:'你的简介',pr_equip_ph:'例如 Sony A7 IV',pr_add:'添加',pr_spec_hint:'点选你提供的类型',s_all_svc:'所有服务',r_one:'1 位可用摄影师',s_all_places:'所有目的地',of_until:'优惠截止',of_until_s:'截止',of_ended:'优惠已结束',of_places:'地点',tv_offer_low:'折扣价必须低于总价。'},
-    ja:{bq_title:"予約をリクエスト",bq_whole:"全期間",bq_days:"日を選ぶ",bq_note:"写真家へのメッセージ（任意）",bq_note_ph:"例：2人です。夕暮れ時の撮影を希望します…",bq_nopay:"今は支払い不要です。まず写真家の承認が必要です。",bq_send:"リクエストを送信",bq_pick:"1日以上選んでください。",bq_sent:"リクエストを送信しました！",bq_sent_sub:"写真家が返信すると、ベルと予約一覧に表示されます。",bq_see:"予約を見る",bq_wait:"承認待ち",bq_no:"お断り",bq_exp:"期限切れ",bq_cancel:"リクエストを取り消す",bq_cancel_q:"このリクエストを取り消しますか？",bq_reject_q:"このリクエストを断りますか？",bq_booked:"予約済み",bq_taken:"この日程はすでに予約されています。",bq_time:"要相談",bq_status:"ステータス",home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約',ph_hero:'今日は誰を撮る？',ph_upcoming:'今後の撮影',tv_hero:'いつどこにいる？',tv_price:'価格',tv_svc_ph:'サービスを選ぶ',tv_offer:'特別オファー',tv_offer_price:'割引価格',tv_offer_dur:'オファー期間',tv_dur1:'24時間',tv_dur2:'48時間',tv_dur3:'3日間',tv_dur4:'1週間',tv_add_done:'✓ 追加しました',tv_dates:'日付',tv_period_ph:'開始と終了を選択',tv_price_total:'合計料金',tv_price_day:'1日あたり',tv_opt:'(任意)',tv_services_title:'マイサービス',tv_fill:'先に入力：',tv_total_s:'合計',tv_day_s:'/日',tv_save:'保存',tv_no_services:'まだサービスを作成していません。',pr_bio:'自己紹介',pr_equip_ph:'例：Sony A7 IV',pr_add:'追加',pr_spec_hint:'対応できるものをタップ',s_all_svc:'すべてのサービス',r_one:'1人の写真家が対応可能',s_all_places:'すべての目的地',of_until:'オファー期限',of_until_s:'期限',of_ended:'オファー終了',of_places:'場所',tv_offer_low:'割引価格は合計料金より低くしてください。'}
+    it:{ch_you:"Tu",ch_empty:"Scrivi il primo messaggio.",bq_canc:"Annullata",bq_title:"Richiedi prenotazione",bq_whole:"Tutto il periodo",bq_days:"Scegli i giorni",bq_note:"Messaggio per il fotografo (facoltativo)",bq_note_ph:"Es. siamo in due, ci piacerebbe scattare al tramonto…",bq_nopay:"Per ora non paghi nulla: prima il fotografo deve accettare.",bq_send:"Invia richiesta",bq_pick:"Scegli almeno un giorno.",bq_sent:"Richiesta inviata!",bq_sent_sub:"Appena il fotografo risponde lo vedi nella campanella e nelle tue prenotazioni.",bq_see:"Vedi la prenotazione",bq_wait:"In attesa",bq_no:"Rifiutata",bq_exp:"Scaduta",bq_cancel:"Annulla richiesta",bq_cancel_q:"Vuoi annullare questa richiesta?",bq_reject_q:"Vuoi rifiutare questa richiesta?",bq_booked:"Già prenotato",bq_taken:"Queste date sono già prenotate.",bq_time:"Da concordare",bq_status:"Stato",home_hero:'Dove vuoi andare?',home_search_ph:'Cerca una destinazione',home_c_all:'Tutti',home_c_couples:'Coppie',home_c_families:'Famiglie',home_feat_tag:'In evidenza',home_feat_title:'Fotografi a Santorini',home_feat_sub:"Scopri chi scatta sull'isola",home_feat_cta:'Esplora',acc_trips:'Viaggi',price_from:'Da',ph_hero:'Chi fotograferai oggi?',ph_upcoming:'Prossimi appuntamenti',tv_hero:'Dove sarai e quando',tv_price:'Prezzo',tv_svc_ph:'Scegli un servizio',tv_offer:'Offerta speciale',tv_offer_price:'Prezzo scontato',tv_offer_dur:'Durata offerta',tv_dur1:'24 ore',tv_dur2:'48 ore',tv_dur3:'3 giorni',tv_dur4:'1 settimana',tv_add_done:'✓ Annuncio aggiunto',tv_dates:'Date',tv_period_ph:'Scegli partenza e rientro',tv_price_total:'Prezzo totale',tv_price_day:'Al giorno',tv_opt:'(facoltativo)',tv_services_title:'I miei servizi',tv_fill:'Compila prima:',tv_total_s:'totale',tv_day_s:'/giorno',tv_save:'Salva',tv_no_services:'Non hai ancora creato servizi.',pr_bio:'La tua bio',pr_equip_ph:'Es. Sony A7 IV',pr_add:'Aggiungi',pr_spec_hint:'Tocca quelle che offri',s_all_svc:'Tutti i servizi',r_one:'1 fotografo disponibile',s_all_places:'Tutte le destinazioni',of_until:'Offerta fino al',of_until_s:'fino al',of_ended:'Offerta terminata',of_places:'Luoghi',tv_offer_low:'Il prezzo scontato deve essere più basso del prezzo totale.'},
+    en:{ch_you:"You",ch_empty:"Write the first message.",bq_canc:"Cancelled",bq_title:"Request booking",bq_whole:"Whole period",bq_days:"Choose days",bq_note:"Message for the photographer (optional)",bq_note_ph:"E.g. there are two of us, we’d love a sunset shoot…",bq_nopay:"You pay nothing for now: the photographer has to accept first.",bq_send:"Send request",bq_pick:"Choose at least one day.",bq_sent:"Request sent!",bq_sent_sub:"As soon as the photographer replies, you’ll see it under the bell and in your bookings.",bq_see:"View booking",bq_wait:"Pending",bq_no:"Declined",bq_exp:"Expired",bq_cancel:"Cancel request",bq_cancel_q:"Do you want to cancel this request?",bq_reject_q:"Do you want to decline this request?",bq_booked:"Already booked",bq_taken:"These dates are already booked.",bq_time:"To be agreed",bq_status:"Status",home_hero:'Where do you want to go?',home_search_ph:'Search a destination',home_c_all:'All',home_c_couples:'Couples',home_c_families:'Families',home_feat_tag:'Featured',home_feat_title:'Photographers in Santorini',home_feat_sub:'See who shoots on the island',home_feat_cta:'Explore',acc_trips:'Trips',price_from:'From',ph_hero:'Who will you shoot today?',ph_upcoming:'Upcoming shoots',tv_hero:'Where will you be & when',tv_price:'Price',tv_svc_ph:'Choose a service',tv_offer:'Special offer',tv_offer_price:'Discounted price',tv_offer_dur:'Offer duration',tv_dur1:'24 hours',tv_dur2:'48 hours',tv_dur3:'3 days',tv_dur4:'1 week',tv_add_done:'✓ Listing added',tv_dates:'Dates',tv_period_ph:'Pick start and end',tv_price_total:'Total price',tv_price_day:'Per day',tv_opt:'(optional)',tv_services_title:'My services',tv_fill:'Fill in first:',tv_total_s:'total',tv_day_s:'/day',tv_save:'Save',tv_no_services:"You haven't created any services yet.",pr_bio:'Your bio',pr_equip_ph:'E.g. Sony A7 IV',pr_add:'Add',pr_spec_hint:'Tap the ones you offer',s_all_svc:'All services',r_one:'1 photographer available',s_all_places:'All destinations',of_until:'Offer until',of_until_s:'until',of_ended:'Offer ended',of_places:'Places',tv_offer_low:'The discounted price must be lower than the total price.'},
+    es:{ch_you:"Tú",ch_empty:"Escribe el primer mensaje.",bq_canc:"Cancelada",bq_title:"Solicitar reserva",bq_whole:"Todo el periodo",bq_days:"Elige los días",bq_note:"Mensaje para el fotógrafo (opcional)",bq_note_ph:"Ej. somos dos, nos gustaría al atardecer…",bq_nopay:"Por ahora no pagas nada: primero el fotógrafo debe aceptar.",bq_send:"Enviar solicitud",bq_pick:"Elige al menos un día.",bq_sent:"¡Solicitud enviada!",bq_sent_sub:"En cuanto el fotógrafo responda, lo verás en la campana y en tus reservas.",bq_see:"Ver la reserva",bq_wait:"Pendiente",bq_no:"Rechazada",bq_exp:"Caducada",bq_cancel:"Cancelar solicitud",bq_cancel_q:"¿Quieres cancelar esta solicitud?",bq_reject_q:"¿Quieres rechazar esta solicitud?",bq_booked:"Ya reservado",bq_taken:"Estas fechas ya están reservadas.",bq_time:"Por acordar",bq_status:"Estado",home_hero:'¿A dónde quieres ir?',home_search_ph:'Busca un destino',home_c_all:'Todos',home_c_couples:'Parejas',home_c_families:'Familias',home_feat_tag:'Destacado',home_feat_title:'Fotógrafos en Santorini',home_feat_sub:'Descubre quién fotografía en la isla',home_feat_cta:'Explorar',acc_trips:'Viajes',price_from:'Desde',ph_hero:'¿A quién fotografiarás hoy?',ph_upcoming:'Próximas sesiones',tv_hero:'Dónde estarás y cuándo',tv_price:'Precio',tv_svc_ph:'Elige un servicio',tv_offer:'Oferta especial',tv_offer_price:'Precio con descuento',tv_offer_dur:'Duración de la oferta',tv_dur1:'24 horas',tv_dur2:'48 horas',tv_dur3:'3 días',tv_dur4:'1 semana',tv_add_done:'✓ Anuncio añadido',tv_dates:'Fechas',tv_period_ph:'Elige inicio y fin',tv_price_total:'Precio total',tv_price_day:'Por día',tv_opt:'(opcional)',tv_services_title:'Mis servicios',tv_fill:'Completa antes:',tv_total_s:'total',tv_day_s:'/día',tv_save:'Guardar',tv_no_services:'Aún no has creado servicios.',pr_bio:'Tu bio',pr_equip_ph:'Ej. Sony A7 IV',pr_add:'Añadir',pr_spec_hint:'Toca las que ofreces',s_all_svc:'Todos los servicios',r_one:'1 fotógrafo disponible',s_all_places:'Todos los destinos',of_until:'Oferta hasta el',of_until_s:'hasta el',of_ended:'Oferta terminada',of_places:'Lugares',tv_offer_low:'El precio con descuento debe ser inferior al precio total.'},
+    fr:{ch_you:"Vous",ch_empty:"Écrivez le premier message.",bq_canc:"Annulée",bq_title:"Demander une réservation",bq_whole:"Toute la période",bq_days:"Choisir les jours",bq_note:"Message pour le photographe (facultatif)",bq_note_ph:"Ex. nous sommes deux, nous aimerions au coucher du soleil…",bq_nopay:"Vous ne payez rien pour l’instant : le photographe doit d’abord accepter.",bq_send:"Envoyer la demande",bq_pick:"Choisissez au moins un jour.",bq_sent:"Demande envoyée !",bq_sent_sub:"Dès que le photographe répond, vous le voyez dans la cloche et dans vos réservations.",bq_see:"Voir la réservation",bq_wait:"En attente",bq_no:"Refusée",bq_exp:"Expirée",bq_cancel:"Annuler la demande",bq_cancel_q:"Voulez-vous annuler cette demande ?",bq_reject_q:"Voulez-vous refuser cette demande ?",bq_booked:"Déjà réservé",bq_taken:"Ces dates sont déjà réservées.",bq_time:"À convenir",bq_status:"Statut",home_hero:'Où veux-tu aller ?',home_search_ph:'Cherche une destination',home_c_all:'Tous',home_c_couples:'Couples',home_c_families:'Familles',home_feat_tag:'À la une',home_feat_title:'Photographes à Santorin',home_feat_sub:"Découvre qui photographie sur l'île",home_feat_cta:'Explorer',acc_trips:'Voyages',price_from:'Dès',ph_hero:"Qui photographies-tu aujourd'hui ?",ph_upcoming:'Prochaines séances',tv_hero:'Où seras-tu et quand',tv_price:'Prix',tv_svc_ph:'Choisis un service',tv_offer:'Offre spéciale',tv_offer_price:'Prix réduit',tv_offer_dur:"Durée de l'offre",tv_dur1:'24 heures',tv_dur2:'48 heures',tv_dur3:'3 jours',tv_dur4:'1 semaine',tv_add_done:'✓ Annonce ajoutée',tv_dates:'Dates',tv_period_ph:'Choisis début et fin',tv_price_total:'Prix total',tv_price_day:'Par jour',tv_opt:'(facultatif)',tv_services_title:'Mes services',tv_fill:'Complète d’abord :',tv_total_s:'total',tv_day_s:'/jour',tv_save:'Enregistrer',tv_no_services:"Tu n'as pas encore créé de service.",pr_bio:'Ta bio',pr_equip_ph:'Ex. Sony A7 IV',pr_add:'Ajouter',pr_spec_hint:'Touche celles que tu proposes',s_all_svc:'Tous les services',r_one:'1 photographe disponible',s_all_places:'Toutes les destinations',of_until:'Offre jusqu’au',of_until_s:'jusqu’au',of_ended:'Offre terminée',of_places:'Lieux',tv_offer_low:'Le prix réduit doit être inférieur au prix total.'},
+    de:{ch_you:"Du",ch_empty:"Schreib die erste Nachricht.",bq_canc:"Zurückgezogen",bq_title:"Buchung anfragen",bq_whole:"Ganzer Zeitraum",bq_days:"Tage wählen",bq_note:"Nachricht an den Fotografen (optional)",bq_note_ph:"Z. B. wir sind zu zweit und hätten gern Fotos bei Sonnenuntergang…",bq_nopay:"Du zahlst jetzt noch nichts: Erst muss der Fotograf annehmen.",bq_send:"Anfrage senden",bq_pick:"Wähle mindestens einen Tag.",bq_sent:"Anfrage gesendet!",bq_sent_sub:"Sobald der Fotograf antwortet, siehst du es bei der Glocke und in deinen Buchungen.",bq_see:"Buchung ansehen",bq_wait:"Ausstehend",bq_no:"Abgelehnt",bq_exp:"Abgelaufen",bq_cancel:"Anfrage zurückziehen",bq_cancel_q:"Möchtest du diese Anfrage zurückziehen?",bq_reject_q:"Möchtest du diese Anfrage ablehnen?",bq_booked:"Bereits gebucht",bq_taken:"Diese Termine sind bereits gebucht.",bq_time:"Nach Absprache",bq_status:"Status",home_hero:'Wohin möchtest du?',home_search_ph:'Reiseziel suchen',home_c_all:'Alle',home_c_couples:'Paare',home_c_families:'Familien',home_feat_tag:'Empfohlen',home_feat_title:'Fotografen auf Santorini',home_feat_sub:'Entdecke, wer auf der Insel fotografiert',home_feat_cta:'Entdecken',acc_trips:'Reisen',price_from:'Ab',ph_hero:'Wen fotografierst du heute?',ph_upcoming:'Nächste Termine',tv_hero:'Wo bist du und wann',tv_price:'Preis',tv_svc_ph:'Service wählen',tv_offer:'Sonderangebot',tv_offer_price:'Reduzierter Preis',tv_offer_dur:'Angebotsdauer',tv_dur1:'24 Stunden',tv_dur2:'48 Stunden',tv_dur3:'3 Tage',tv_dur4:'1 Woche',tv_add_done:'✓ Anzeige hinzugefügt',tv_dates:'Daten',tv_period_ph:'Start und Ende wählen',tv_price_total:'Gesamtpreis',tv_price_day:'Pro Tag',tv_opt:'(optional)',tv_services_title:'Meine Services',tv_fill:'Zuerst ausfüllen:',tv_total_s:'gesamt',tv_day_s:'/Tag',tv_save:'Speichern',tv_no_services:'Du hast noch keine Services erstellt.',pr_bio:'Deine Bio',pr_equip_ph:'Z. B. Sony A7 IV',pr_add:'Hinzufügen',pr_spec_hint:'Tippe auf das, was du anbietest',s_all_svc:'Alle Services',r_one:'1 Fotograf verfügbar',s_all_places:'Alle Reiseziele',of_until:'Angebot bis',of_until_s:'bis',of_ended:'Angebot beendet',of_places:'Orte',tv_offer_low:'Der reduzierte Preis muss niedriger als der Gesamtpreis sein.'},
+    zh:{ch_you:"你",ch_empty:"发送第一条消息吧。",bq_canc:"已取消",bq_title:"申请预订",bq_whole:"整个时段",bq_days:"选择日期",bq_note:"给摄影师的留言（可选）",bq_note_ph:"例如：我们两个人，想在日落时拍摄…",bq_nopay:"现在无需付款：需摄影师先接受。",bq_send:"发送申请",bq_pick:"请至少选择一天。",bq_sent:"申请已发送！",bq_sent_sub:"摄影师回复后，你会在铃铛和预订中看到。",bq_see:"查看预订",bq_wait:"待确认",bq_no:"已拒绝",bq_exp:"已过期",bq_cancel:"取消申请",bq_cancel_q:"要取消这个申请吗？",bq_reject_q:"要拒绝这个申请吗？",bq_booked:"已被预订",bq_taken:"这些日期已被预订。",bq_time:"待商定",bq_status:"状态",home_hero:'你想去哪里？',home_search_ph:'搜索目的地',home_c_all:'全部',home_c_couples:'情侣',home_c_families:'家庭',home_feat_tag:'精选',home_feat_title:'圣托里尼的摄影师',home_feat_sub:'看看谁在岛上拍摄',home_feat_cta:'探索',acc_trips:'旅行',price_from:'低至',ph_hero:'今天拍谁？',ph_upcoming:'即将到来的拍摄',tv_hero:'你将在何时何地',tv_price:'价格',tv_svc_ph:'选择服务',tv_offer:'特别优惠',tv_offer_price:'折扣价',tv_offer_dur:'优惠时长',tv_dur1:'24小时',tv_dur2:'48小时',tv_dur3:'3天',tv_dur4:'1周',tv_add_done:'✓ 已添加',tv_dates:'日期',tv_period_ph:'选择开始和结束',tv_price_total:'总价',tv_price_day:'每天',tv_opt:'(可选)',tv_services_title:'我的服务',tv_fill:'请先填写：',tv_total_s:'总计',tv_day_s:'/天',tv_save:'保存',tv_no_services:'你还没有创建服务。',pr_bio:'你的简介',pr_equip_ph:'例如 Sony A7 IV',pr_add:'添加',pr_spec_hint:'点选你提供的类型',s_all_svc:'所有服务',r_one:'1 位可用摄影师',s_all_places:'所有目的地',of_until:'优惠截止',of_until_s:'截止',of_ended:'优惠已结束',of_places:'地点',tv_offer_low:'折扣价必须低于总价。'},
+    ja:{ch_you:"自分",ch_empty:"最初のメッセージを書きましょう。",bq_canc:"取り消し済み",bq_title:"予約をリクエスト",bq_whole:"全期間",bq_days:"日を選ぶ",bq_note:"写真家へのメッセージ（任意）",bq_note_ph:"例：2人です。夕暮れ時の撮影を希望します…",bq_nopay:"今は支払い不要です。まず写真家の承認が必要です。",bq_send:"リクエストを送信",bq_pick:"1日以上選んでください。",bq_sent:"リクエストを送信しました！",bq_sent_sub:"写真家が返信すると、ベルと予約一覧に表示されます。",bq_see:"予約を見る",bq_wait:"承認待ち",bq_no:"お断り",bq_exp:"期限切れ",bq_cancel:"リクエストを取り消す",bq_cancel_q:"このリクエストを取り消しますか？",bq_reject_q:"このリクエストを断りますか？",bq_booked:"予約済み",bq_taken:"この日程はすでに予約されています。",bq_time:"要相談",bq_status:"ステータス",home_hero:'どこへ行きたい？',home_search_ph:'目的地を検索',home_c_all:'すべて',home_c_couples:'カップル',home_c_families:'家族',home_feat_tag:'注目',home_feat_title:'サントリーニの写真家',home_feat_sub:'島で撮影する人を見る',home_feat_cta:'探す',acc_trips:'旅行',price_from:'約',ph_hero:'今日は誰を撮る？',ph_upcoming:'今後の撮影',tv_hero:'いつどこにいる？',tv_price:'価格',tv_svc_ph:'サービスを選ぶ',tv_offer:'特別オファー',tv_offer_price:'割引価格',tv_offer_dur:'オファー期間',tv_dur1:'24時間',tv_dur2:'48時間',tv_dur3:'3日間',tv_dur4:'1週間',tv_add_done:'✓ 追加しました',tv_dates:'日付',tv_period_ph:'開始と終了を選択',tv_price_total:'合計料金',tv_price_day:'1日あたり',tv_opt:'(任意)',tv_services_title:'マイサービス',tv_fill:'先に入力：',tv_total_s:'合計',tv_day_s:'/日',tv_save:'保存',tv_no_services:'まだサービスを作成していません。',pr_bio:'自己紹介',pr_equip_ph:'例：Sony A7 IV',pr_add:'追加',pr_spec_hint:'対応できるものをタップ',s_all_svc:'すべてのサービス',r_one:'1人の写真家が対応可能',s_all_places:'すべての目的地',of_until:'オファー期限',of_until_s:'期限',of_ended:'オファー終了',of_places:'場所',tv_offer_low:'割引価格は合計料金より低くしてください。'}
   };
   function hmDict(){ return HM_I18N[curLang]||HM_I18N.it||{}; }
   function setLang(lang){
@@ -4099,7 +4184,7 @@
     if(tvhero && hm.tv_hero){ var tt=hm.tv_hero, ti=tt.lastIndexOf(' ');
       tvhero.innerHTML = (ti>0) ? (escHtml(tt.slice(0,ti+1))+'<span class="hm-g">'+escHtml(tt.slice(ti+1))+'</span>') : escHtml(tt); }
     document.documentElement.setAttribute('lang',lang);
-    refreshPayBtn(); renderEquipChips(); updateGreeting(); renderFavDests(); renderPopularDests(); renderServices(); renderCalendar(); renderTravComposer(); markRole(); populateSvcType(); renderResults(); renderFavs(); renderSaved(); renderOffer(); renderAsk(); renderBookings(); refreshNotifUI();
+    refreshPayBtn(); renderEquipChips(); updateGreeting(); renderFavDests(); renderPopularDests(); renderServices(); renderCalendar(); renderTravComposer(); markRole(); populateSvcType(); renderResults(); renderFavs(); renderSaved(); renderOffer(); renderAsk(); renderBookings(); refreshNotifUI(); renderChat();
     if(curSvcDetail){ var _dd=document.getElementById('svcDetailDesc'); if(_dd) _dd.textContent=svcDesc(curSvcDetail); }
   }
   function toggleLang(e){
@@ -4582,7 +4667,7 @@
     attachAC('destInput','destMenu',function(){ return DESTINATIONS; }, null);
     populateSvcType();
     var _ns=document.getElementById('pnatSel'); if(_ns) _ns.innerHTML='<option value=""></option>'+NATIONALITIES.map(function(n){ return '<option>'+escHtml(n)+'</option>'; }).join('');
-    initCropDrag();
+    initCropDrag(); initChat();
     agInit(); initAgSwipe(); renderAgenda();
     /* rete di sicurezza: se Firebase non risponde (offline/file locale) esci dallo splash */
     setTimeout(function(){ var a=document.querySelector('.view.active'); if(a && a.id==='splash') _activate('login'); }, 3000);
