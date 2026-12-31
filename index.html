@@ -3383,9 +3383,13 @@
   };
   function saveLastView(id){ if(RESTORE_VIEWS[id]){ try{ localStorage.setItem('phollowme_lastview', id); }catch(e){} } }
   function loadLastView(){ try{ return localStorage.getItem('phollowme_lastview')||''; }catch(e){ return ''; } }
-  /* vista da mostrare dopo un reload: l'ultima principale, se compatibile col ruolo; altrimenti la home del ruolo */
+  /* true solo alla prima apertura dell'app: sessionStorage resta quando si ricarica, si svuota quando l'app viene chiusa */
+  function freshOpen(){ try{ var f=!sessionStorage.getItem('phollowme_open'); sessionStorage.setItem('phollowme_open','1'); return f; }catch(e){ return false; } }
+  function roleHome(){ return currentRole==='photographer'?'ph_dash':'home'; }
+  /* vista da mostrare all'avvio: app riaperta → home del ruolo; pagina ricaricata → l'ultima principale, se compatibile col ruolo */
   function restoreView(role){
     var home = (role==='photographer') ? 'ph_dash' : 'home';
+    if(freshOpen()) return home;
     var last = loadLastView(), tag = RESTORE_VIEWS[last];
     if(!tag) return home;
     if(tag==='both') return last;
@@ -3414,14 +3418,25 @@
     if(cur && cur.id!==id){ navStack.push(cur.id); if(navStack.length>80) navStack.shift(); try{ history.pushState({id:id},''); }catch(e){} }
     _activate(id);
   }
+  /* entrata nell'app: sotto la pagina ripristinata c'è sempre la home, così «indietro» ha dove tornare */
+  function enterAt(id){
+    var home=roleHome(); navStack.length=0; _activate(id);
+    if(id!==home){ navStack.push(home); try{ history.pushState({id:id},''); }catch(e){} }
+  }
+  /* nessuna pagina precedente: si torna alla home (mai prima dell'accesso) */
+  function backHome(){
+    var c=document.querySelector('.view.active'), home=roleHome();
+    if(c && c.id!==home && !/^(splash|login|verify|welcome)$/.test(c.id)) _activate(home);
+  }
   function goBack(){
     if(navStack.length){ try{ history.back(); return; }catch(e){} _activate(navStack.pop()); }
+    else backHome();
   }
   function goHome(){ show(currentRole==='photographer'?'ph_dash':'home'); }
   window.addEventListener('popstate', function(){
     if(pfBackClose()){ try{ history.pushState({trap:1},''); }catch(e){} return; }
     var prev=navStack.pop();
-    if(prev){ _activate(prev); } else { try{ history.pushState({trap:1},''); }catch(e){} }
+    if(prev){ _activate(prev); } else { backHome(); try{ history.pushState({trap:1},''); }catch(e){} }
   });
   function setPhotoUrl(url){
     document.querySelectorAll('.myAvatar').forEach(function(a){
@@ -3804,7 +3819,7 @@
   function clearName(){ try{ localStorage.removeItem(nameKey()); }catch(e){} }
   /* unico punto di verita': e' Firebase a dire chi e' dentro */
   function onAuthChanged(u){
-    if(!u){ accountEmail=''; accountName=''; accountPhoto=''; clearPhotoUrl(); roleChosen=false; _activate('login'); return; }
+    if(!u){ accountEmail=''; accountName=''; accountPhoto=''; clearPhotoUrl(); roleChosen=false; navStack.length=0; _activate('login'); return; }
     if(!u.emailVerified){ showVerify(); return; }
     accountEmail=u.email||'';
     accountName=loadName()||u.displayName||(accountEmail.split('@')[0]||'');
@@ -3813,7 +3828,7 @@
     applyNotifPrefs(); refreshNotifUI();
     if(u.photoURL && !accountPhoto){ setPhotoUrl(u.photoURL); }
     var r=loadRole();
-    if(r){ roleChosen=true; setRole(r); _activate(restoreView(r)); }
+    if(r){ roleChosen=true; setRole(r); enterAt(restoreView(r)); }
     else { roleChosen=false; _activate('welcome'); }
   }
   function setName(v){ v=(v||'').trim(); if(!v) return; accountName=v; saveName(); updateAccountUI(); try{ if(fbAuth&&fbAuth.currentUser) fbAuth.currentUser.updateProfile({displayName:v}); }catch(e){} }
